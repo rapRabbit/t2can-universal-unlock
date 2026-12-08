@@ -1592,11 +1592,12 @@ function lightingValue(key){
 }
 async function updateLighting(key){
   if(lightingBusy||!lightingSaved)return;
-  if(key==='highBeamStrobeSeconds'||key==='rearFogStrobeSeconds'){const n=Number(lightingValue(key));if(!Number.isInteger(n)||n<2||n>15){renderLighting(lightingSaved);return;}}
+  const value=lightingValue(key);
+  if(key==='highBeamStrobeSeconds'||key==='rearFogStrobeSeconds'){const n=Number(value);if(!Number.isInteger(n)||n<2||n>15){renderLighting(lightingSaved);return;}}
   lightingBusy=true;renderLighting(lightingSaved);
   const st=$('lightingStatus');
   let note='';
-  try{lightingSaved=await featurePostJson('/api/lighting/update?'+new URLSearchParams([[key,lightingValue(key)]]));note='Saved';}
+  try{lightingSaved=await featurePostJson('/api/lighting/update?'+new URLSearchParams([[key,value]]));note='Saved';}
   catch(e){try{lightingSaved=await jget('/api/lighting/stats');}catch(x){lightingSaved=null;}note='Update failed';}
   finally{lightingBusy=false;renderLighting(lightingSaved);if(st)st.textContent=note||lightingLiveText(lightingSaved);}
 }
