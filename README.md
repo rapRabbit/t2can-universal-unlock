@@ -29,7 +29,7 @@ https://discord.gg/euPbYG8Npc
 - 实验性 **SmartShift**（老款 Model 3/Y · BODY + CHASSIS）
 - 实验性 **灯光功能**：AP 强制远光、远光频闪、后雾灯频闪、动态刹车灯；远光 / 后雾灯频闪时长 2–15 秒，默认 5 秒，到时自动停
 - **TLSSC 防重启**回放（服务模式危险区）
-- **召唤距离实验**（仅 Model Y Legacy，本次上电有效）
+- **召唤距离实验**（仅 Model Y Legacy，开关保持）
 
 **v3.30.2**
 - 增加 Model S/X MCU2 HW3 配置（兼容 HW2.5）
@@ -145,7 +145,7 @@ https://discord.gg/euPbYG8Npc
 - **服务模式** — 进入服务模式，并包含危险区开关
 
 **首页 / 召唤相关**
-- **召唤距离实验** — 仅 Model Y Legacy，本次上电有效；用 RX 触发改写扩展召唤坐标范围
+- **召唤距离实验** — 仅 Model Y Legacy，开关保持；用 RX 触发改写扩展召唤坐标范围
 
 ### SmartShift 面板里有什么
 
