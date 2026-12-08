@@ -645,7 +645,12 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
   const r79={fixedPolicy:true,txState:apActive?'ACTIVE':'SUSPENDED',txReason:apActive?'AP engaged':'AP OFF',gearName:'D',dasStateValid:true,dasState,txOk:42118,txFail:0,lastTxValid:true,lastTxAgeMs:apActive?12:13900,transport:'CAN B · '+canB,periodic:'20 Hz',smartMode:1,bit18Mode:1,bit18ModeName:'FORCE 0',runtimeState:apActive?'ACTIVE':'SUSPENDED',stockTemplateValid:true,stockMux1Rx:90222,fastAttempts:42118,fastTxOk:42118,fastTxFail:0,periodicTxOk:48069,periodicTxFail:0,quietArm:12,quietFire:12,quietGuardSkip:0};
   const homeFast={nag:{torque:.03,apActive,canAState:1},blink:{dasState,dasStateValid:true,displayState:dasState,displayStateValid:true,canReinitializing:false,enabled:true,noaSessionStateName:noaActive?'READY':'INACTIVE'},summon:{canState:1,canStateName:'RUNNING'},cantraffic:{mcpTrafficSeen:true,mcpTrafficOnline:true,mcpTrafficAgeMs:18,twaiTrafficSeen:true,twaiTrafficOnline:true,twaiTrafficAgeMs:22},r79};
   const homeSlow={blink:{enabled:true,delayMs:300},summon:{tlssc:false},s3xy,r79,lab3f8:{alcMode:0}};
-  const lighting={ok:true,experimental:true,apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,highBeamStrobeSeconds:5,rearFogStrobeSeconds:5,durationMin:2,durationMax:15,running:false,apActive,stalkSupported:turn===1,bodySupported:topology===2||topology===1,chassisSupported:topology===2||topology===3,bodyBus:topology===2?1:topology===1?2:0,chassisBus:topology===2||topology===3?2:0,strobeRunning:false,apRunning:false,fogRunning:false,fogEdge:0,owner:0,ownerName:'NONE',txOk:0,txFail:0,txSkip:0};
+  // Preview mock keeps these interactive regardless of selected vehicle, so static
+  // GitHub Pages demos can exercise the toggles without a device.
+  const smartShiftConfig={requireSeatbelt:true,requireSteering:false,steeringFallback:false,parkSteeringFallback:false,speedBus:1,maxSpeedKph:8,hardCutSpeedKph:10,cooldownMs:200,parkConfirmDeg:15,driveReverseConfirmDeg:30,obstacleConfirmDeg:30,obstacleThresholdCm:60};
+  const smartShift={executionEnabled:false,profileSupported:true,stalkConflict:false,config:smartShiftConfig,state:'IDLE',reason:'NO_CANDIDATE',prearm:{candidate:'FORWARD',source:'RADAR'},templates:{v12:{ready:true}},engine:{sends:0,confirmations:0,failures:0}};
+  const summonRange={supported:true,enabled:false,carAgeMs:999999,stockAgeMs:999999,rxCar:12,rxStock:8,txOk:0,txFail:0,rxEchoOk:0,backupOk:0};
+  const lighting={ok:true,experimental:true,apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,highBeamStrobeSeconds:5,rearFogStrobeSeconds:5,durationMin:2,durationMax:15,running:false,apActive,stalkSupported:true,bodySupported:true,chassisSupported:true,bodyBus:topology===2?1:topology===1?2:0,chassisBus:topology===2||topology===3?2:0,strobeRunning:false,apRunning:false,fogRunning:false,fogEdge:0,owner:0,ownerName:'NONE',txOk:0,txFail:0,txSkip:0};
   window.__t2PreviewSetAp=next=>{
     if(!['OFF','AUTOSTEER','NOA'].includes(next))return;
     ap=next;dasState={OFF:0,AUTOSTEER:3,NOA:5}[ap];apActive=ap!=='OFF';noaActive=ap==='NOA';
@@ -701,6 +706,28 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       scroll.gateOpen=scroll.enabled&&apActive;
       return send(scroll);
     }
+    if(u.pathname==='/api/smartshift/stats')return send(smartShift);
+    if(u.pathname==='/api/smartshift/update'){
+      if(u.searchParams.has('enabled'))smartShift.executionEnabled=u.searchParams.get('enabled')==='1';
+      if(u.searchParams.has('requireSeatbelt'))smartShiftConfig.requireSeatbelt=u.searchParams.get('requireSeatbelt')==='1';
+      if(u.searchParams.has('requireSteering'))smartShiftConfig.requireSteering=u.searchParams.get('requireSteering')==='1';
+      if(u.searchParams.has('steeringFallback'))smartShiftConfig.steeringFallback=u.searchParams.get('steeringFallback')==='1';
+      if(u.searchParams.has('parkSteeringFallback'))smartShiftConfig.parkSteeringFallback=u.searchParams.get('parkSteeringFallback')==='1';
+      if(u.searchParams.has('speedBus'))smartShiftConfig.speedBus=Number(u.searchParams.get('speedBus'))===0?0:1;
+      if(u.searchParams.has('maxKph'))smartShiftConfig.maxSpeedKph=Number(u.searchParams.get('maxKph'));
+      if(u.searchParams.has('hardCutKph'))smartShiftConfig.hardCutSpeedKph=Number(u.searchParams.get('hardCutKph'));
+      if(u.searchParams.has('cooldownMs'))smartShiftConfig.cooldownMs=Number(u.searchParams.get('cooldownMs'));
+      if(u.searchParams.has('obstacleCm'))smartShiftConfig.obstacleThresholdCm=Number(u.searchParams.get('obstacleCm'));
+      if(u.searchParams.has('pDeg'))smartShiftConfig.parkConfirmDeg=Number(u.searchParams.get('pDeg'));
+      if(u.searchParams.has('drDeg'))smartShiftConfig.driveReverseConfirmDeg=Number(u.searchParams.get('drDeg'));
+      if(u.searchParams.has('obstacleDeg'))smartShiftConfig.obstacleConfirmDeg=Number(u.searchParams.get('obstacleDeg'));
+      return send(smartShift);
+    }
+    if(u.pathname==='/api/summon-range/stats')return send(summonRange);
+    if(u.pathname==='/api/summon-range/update'){
+      if(u.searchParams.has('enabled'))summonRange.enabled=u.searchParams.get('enabled')==='1';
+      return send(summonRange);
+    }
     if(u.pathname==='/api/lighting/stats')return send(lighting);
     if(u.pathname==='/api/lighting/update'){
       if(u.searchParams.has('apForcedHighBeam'))lighting.apForcedHighBeam=u.searchParams.get('apForcedHighBeam')==='1';
@@ -709,7 +736,9 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       if(u.searchParams.has('dynamicBrakeMode'))lighting.dynamicBrakeMode=Number(u.searchParams.get('dynamicBrakeMode'));
       if(u.searchParams.has('highBeamStrobeSeconds'))lighting.highBeamStrobeSeconds=Number(u.searchParams.get('highBeamStrobeSeconds'));
       if(u.searchParams.has('rearFogStrobeSeconds'))lighting.rearFogStrobeSeconds=Number(u.searchParams.get('rearFogStrobeSeconds'));
-      lighting.stalkSupported=turn===1;
+      lighting.stalkSupported=true;
+      lighting.bodySupported=true;
+      lighting.chassisSupported=true;
       lighting.apActive=apActive;
       return send(lighting);
     }
