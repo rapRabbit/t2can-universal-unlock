@@ -657,7 +657,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
   // Preview mock keeps these interactive regardless of selected vehicle, so static
   // GitHub Pages demos can exercise the toggles without a device.
   const summonRange={supported:true,enabled:false,carAgeMs:999999,stockAgeMs:999999,rxCar:12,rxStock:8,txOk:0,txFail:0,rxEchoOk:0,backupOk:0};
-  const lighting={ok:true,experimental:true,apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,highBeamStrobeSeconds:5,rearFogStrobeSeconds:5,durationMin:2,durationMax:15,running:false,apActive,stalkSupported:true,bodySupported:true,chassisSupported:true,bodyBus:topology===2?1:topology===1?2:0,chassisBus:topology===2||topology===3?2:0,strobeRunning:false,apRunning:false,fogRunning:false,fogEdge:0,owner:0,ownerName:'NONE',txOk:0,txFail:0,txSkip:0};
+  const lighting={ok:true,experimental:true,apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,running:false,apActive,stalkSupported:true,bodySupported:true,chassisSupported:true,bodyBus:topology===2?1:topology===1?2:0,chassisBus:topology===2||topology===3?2:0,highBeamStrobeRunning:false,rearFogStrobeRunning:false,owner:0,ownerName:'NONE',txOk:0,txFail:0,txSkip:0};
   window.__t2PreviewSetAp=next=>{
     if(!['OFF','AUTOSTEER','NOA'].includes(next))return;
     ap=next;dasState={OFF:0,AUTOSTEER:3,NOA:5}[ap];apActive=ap!=='OFF';noaActive=ap==='NOA';
@@ -759,8 +759,6 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       if(u.searchParams.has('highBeamStrobe'))lighting.highBeamStrobe=u.searchParams.get('highBeamStrobe')==='1';
       if(u.searchParams.has('rearFogStrobe'))lighting.rearFogStrobe=u.searchParams.get('rearFogStrobe')==='1';
       if(u.searchParams.has('dynamicBrakeMode'))lighting.dynamicBrakeMode=Number(u.searchParams.get('dynamicBrakeMode'));
-      if(u.searchParams.has('highBeamStrobeSeconds'))lighting.highBeamStrobeSeconds=Number(u.searchParams.get('highBeamStrobeSeconds'));
-      if(u.searchParams.has('rearFogStrobeSeconds'))lighting.rearFogStrobeSeconds=Number(u.searchParams.get('rearFogStrobeSeconds'));
       lighting.stalkSupported=true;
       lighting.bodySupported=true;
       lighting.chassisSupported=true;
@@ -880,7 +878,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <section class="card homeBus homeCanACard"><div class="homeBusTop"><div class="homeBusName" data-role="PARTY" id="homeCanAName">CAN A</div><div class="badge" id="canABadge">—</div></div><div class="homeBusVal" id="canATraffic">WAITING</div><div class="homeBusMeta" id="canAAge">No frames yet</div></section>
 <section class="card homeBus homeCanBCard"><div class="homeBusTop"><div class="homeBusName" data-role="VH" id="homeCanBName">CAN B</div><div class="badge" id="canBBadge">—</div></div><div class="homeBusVal" id="canBTraffic">WAITING</div><div class="homeBusMeta" id="canBAge">No frames yet</div></section>
 </div>
-<section class="homeExperimental" id="homeExperimental"><div class="sectionhead"><div class="sectiontitle">实验玩车区</div><div class="sectionnote">慎点 · 改的是车的行为</div></div><div class="homeExperimentalGrid"><div class="quickMini"><div class="qt">远光频闪</div><div class="qs" id="homeStrobeHint">正在读取…</div><label class="toggle"><input id="homeStrobeToggle" type="checkbox" disabled aria-label="远光频闪"/><span class="track"></span></label></div><div class="quickMini"><div class="qt">无限召唤距离</div><div class="qs" id="homeSummonRangeHint">正在读取…</div><label class="toggle"><input id="homeSummonRangeToggle" type="checkbox" disabled aria-label="无限召唤距离"/><span class="track"></span></label></div></div></section>
+<section class="homeExperimental" id="homeExperimental"><div class="sectionhead"><div class="sectiontitle">实验玩车区</div><div class="sectionnote">慎点 · 改的是车的行为</div></div><div class="homeExperimentalGrid"><div class="quickMini"><div class="qt">远光频闪</div><div class="qs" id="homeStrobeHint">正在读取…</div><label class="toggle"><input id="homeStrobeToggle" type="checkbox" disabled aria-label="远光频闪"/><span class="track"></span></label></div><div class="quickMini"><div class="qt">后雾灯频闪</div><div class="qs" id="homeRearFogHint">正在读取…</div><label class="toggle"><input id="homeRearFogToggle" type="checkbox" disabled aria-label="后雾灯频闪"/><span class="track"></span></label></div><div class="quickMini"><div class="qt">无限召唤距离</div><div class="qs" id="homeSummonRangeHint">正在读取…</div><label class="toggle"><input id="homeSummonRangeToggle" type="checkbox" disabled aria-label="无限召唤距离"/><span class="track"></span></label></div><div class="quickMini"><div class="qt">TLSSC 免重启</div><div class="qs" id="homeNoRebootHint">正在读取…</div><label class="toggle"><input id="homeNoRebootToggle" type="checkbox" disabled aria-label="TLSSC 免重启"/><span class="track"></span></label></div></div></section>
 </main>
 <main class="page" data-page="devices">
 <div class="pageTitle">Devices</div><div class="pageSub">S3XY Buttons paired directly to T-2CAN.</div>
@@ -1202,12 +1200,11 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <section class="panel" id="panelLighting"><div class="panelin"><div class="paneltop"><button aria-label="Back" class="backbtn">‹</button><div class="paneltitle">Settings</div></div><div class="panelHero">Lighting</div><div class="panelSub">Experimental. Stalk high beam, rear fog strobe, and dynamic brake light. Vehicle acceptance is not verified.</div>
 <section class="card">
 <div class="labControlRow"><div><div class="labControlTitle">Manual high beam in Autopilot</div><div class="labControlSub">Push the stalk forward once in AP to turn on, again to turn off.</div></div><label class="toggle"><input aria-label="Manual high beam in Autopilot" id="lightingAp" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">High beam strobe</div><div class="labControlSub">Pull the stalk three times quickly to start, once more to stop. 70 ms on / off. Stops after the selected seconds.</div></div><label class="toggle"><input aria-label="High beam strobe" id="lightingHighStrobe" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">Rear fog strobe</div><div class="labControlSub">Hold the right scroll wheel and scroll the left wheel down. Up to 20 flashes at 100 ms. Stops early if the selected seconds run out.</div></div><label class="toggle"><input aria-label="Rear fog strobe" id="lightingRearFog" type="checkbox" disabled/><span class="track"></span></label></div>
+<div class="labControlRow"><div><div class="labControlTitle">High beam strobe</div><div class="labControlSub">Pull the stalk three times quickly to start, once more to stop. 70 ms on / off.</div></div><label class="toggle"><input aria-label="High beam strobe" id="lightingHighStrobe" type="checkbox" disabled/><span class="track"></span></label></div>
+<div class="labControlRow"><div><div class="labControlTitle">Rear fog strobe</div><div class="labControlSub">Hold the right scroll wheel and scroll the left wheel down. Up to 20 flashes at 100 ms.</div></div><label class="toggle"><input aria-label="Rear fog strobe" id="lightingRearFog" type="checkbox" disabled/><span class="track"></span></label></div>
 <div class="labControlRow"><div><div class="labControlTitle">Dynamic brake light</div><div class="labControlSub">Flash the brake light to warn following cars.</div></div><select aria-label="Dynamic brake light" class="selectArrow labSelect" id="lightingBrake" disabled><option value="0">Off</option><option value="1">Light press</option><option value="2">Hard press</option></select></div>
-<div class="body"><div class="fieldgrid"><div class="field"><label for="lightingHighSeconds">HIGH BEAM STROBE (s)</label><input id="lightingHighSeconds" type="number" inputmode="numeric" min="2" max="15" step="1" value="5" disabled/></div><div class="field"><label for="lightingRearSeconds">REAR FOG STROBE (s)</label><input id="lightingRearSeconds" type="number" inputmode="numeric" min="2" max="15" step="1" value="5" disabled/></div></div></div>
 </section>
-<div class="softNote">Duration is 2–15 seconds, default 5. There is no unlimited setting. Stalkless vehicles cannot enable the stalk features. Auto Blinker keeps 0x249 while it is signaling.</div>
+<div class="softNote">Stalkless vehicles cannot enable stalk-based high beam features.</div>
 <div class="softNote" id="lightingStatus" role="status">Loading…</div>
 </div></section>
 <section class="panel" id="panelContinuousAp"><div class="panelin"><div class="paneltop"><button aria-label="Back" class="backbtn"><svg aria-hidden="true" class="backIcon" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">Settings</div></div><div class="panelHero">Continuous AP (Experimental)</div><div class="panelSub">Re-engage AP after a signaled lane change when the vehicle is ready.</div>
@@ -1565,9 +1562,9 @@ let lightingSaved=null,lightingBusy=false;
 function lightingLiveText(s){
   if(!s)return 'Loading…';
   const parts=[];
-  if(s.strobeRunning)parts.push('strobe on');
-  if(s.apRunning)parts.push('AP beam');
-  if(s.fogRunning)parts.push('fog '+(s.fogEdge||0)+'/40');
+  if(s.highBeamStrobeRunning)parts.push('strobe on');
+  if(s.running)parts.push('AP beam');
+  if(s.rearFogStrobeRunning)parts.push('rear fog strobe');
   parts.push('TX '+(s.txOk||0)+(s.txFail?' / fail '+s.txFail:''));
   if(s.stalkSupported===false)parts.push('stalkless vehicle');
   if(s.bodySupported===false)parts.push('no BODY bus');
@@ -1575,17 +1572,12 @@ function lightingLiveText(s){
   return parts.join(' · ');
 }
 function renderLighting(s){
-  const locked=lightingBusy||!s;
+  const locked=lightingBusy||!s||s.supported===false;
   const a=$('lightingAp'),b=$('lightingHighStrobe'),f=$('lightingRearFog'),k=$('lightingBrake');
-  const hs=$('lightingHighSeconds'),rs=$('lightingRearSeconds');
   if(a){a.checked=!!(s&&s.apForcedHighBeam);a.disabled=locked||!s||(s.stalkSupported!==true&&!s.apForcedHighBeam);}
   if(b){b.checked=!!(s&&s.highBeamStrobe);b.disabled=locked||!s||(s.stalkSupported!==true&&!s.highBeamStrobe);}
   if(f){f.checked=!!(s&&s.rearFogStrobe);f.disabled=locked;}
   if(k){if(document.activeElement!==k)k.value=String(s&&s.dynamicBrakeMode!==undefined?s.dynamicBrakeMode:0);k.disabled=locked;}
-  if(hs&&document.activeElement!==hs)hs.value=String((s&&s.highBeamStrobeSeconds)||5);
-  if(hs)hs.disabled=locked;
-  if(rs&&document.activeElement!==rs)rs.value=String((s&&s.rearFogStrobeSeconds)||5);
-  if(rs)rs.disabled=locked;
 }
 async function fetchLighting(){
   if(lightingBusy)return;
@@ -1594,14 +1586,13 @@ async function fetchLighting(){
 }
 function lightingValue(key){
   if(key==='dynamicBrakeMode')return $('lightingBrake').value;
-  const id={apForcedHighBeam:'lightingAp',highBeamStrobe:'lightingHighStrobe',rearFogStrobe:'lightingRearFog',highBeamStrobeSeconds:'lightingHighSeconds',rearFogStrobeSeconds:'lightingRearSeconds'}[key];
+  const id={apForcedHighBeam:'lightingAp',highBeamStrobe:'lightingHighStrobe',rearFogStrobe:'lightingRearFog'}[key];
   const el=$(id);
   return el.type==='checkbox'?(el.checked?'1':'0'):el.value;
 }
 async function updateLighting(key){
   if(lightingBusy||!lightingSaved)return;
   const value=lightingValue(key);
-  if(key==='highBeamStrobeSeconds'||key==='rearFogStrobeSeconds'){const n=Number(value);if(!Number.isInteger(n)||n<2||n>15){renderLighting(lightingSaved);return;}}
   lightingBusy=true;renderLighting(lightingSaved);
   const st=$('lightingStatus');
   let note='';
@@ -1613,8 +1604,6 @@ $('lightingAp').onchange=()=>updateLighting('apForcedHighBeam');
 $('lightingHighStrobe').onchange=()=>updateLighting('highBeamStrobe');
 $('lightingRearFog').onchange=()=>updateLighting('rearFogStrobe');
 $('lightingBrake').onchange=()=>updateLighting('dynamicBrakeMode');
-$('lightingHighSeconds').onchange=()=>updateLighting('highBeamStrobeSeconds');
-$('lightingRearSeconds').onchange=()=>updateLighting('rearFogStrobeSeconds');
 fetchLighting().catch(()=>{});
 function continuousApMethodSupported(s,m){return Number(m)===1?s?.stalkSupported===true:Number(m)===2?s?.scrollSingleSupported===true:Number(m)===3?s?.scrollDoubleSupported===true:false}
 function continuousApResponse(s){if(!s||typeof s.enabled!=='boolean'||!Number.isInteger(s.method)||s.method<0||s.method>3||typeof s.supported!=='boolean')throw new Error('Settings unavailable');return s}
@@ -2843,5 +2832,86 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
   setInterval(refresh,2000);
 })();
 
+</script>
+<script>
+(()=>{
+  const toggle=document.getElementById('homeRearFogToggle'),label=document.getElementById('homeRearFogHint');
+  if(!toggle||!label)return;
+  let busy=false,revision=0,saved=null;
+  function render(message){
+    toggle.checked=saved?.rearFogStrobe===true;
+    toggle.disabled=busy||!saved||saved.supported===false;
+    label.textContent=message||(!saved||saved.supported===false?'当前固件不支持':'右滚轮按住 + 左滚轮下滚');
+  }
+  async function read(){
+    const response=await fetch('/api/lighting/stats',{cache:'no-store'});
+    if(!response.ok)throw new Error('status');
+    const state=await response.json();
+    if(!state||typeof state.rearFogStrobe!=='boolean')throw new Error('invalid status');
+    return state;
+  }
+  async function refresh(){
+    if(busy)return;
+    const request=++revision;
+    try{const next=await read();if(!busy&&request===revision){saved=next;render()}}
+    catch(e){if(!busy&&request===revision){saved=null;render()}}
+  }
+  toggle.addEventListener('change',async()=>{
+    if(busy||!saved||saved.supported===false)return;
+    const enabled=toggle.checked;
+    busy=true;++revision;render('正在保存…');let failed=false;
+    try{
+      const response=await fetch('/api/lighting/update?rearFogStrobe='+(enabled?'1':'0'),{method:'POST'});
+      if(!response.ok)throw new Error('save');
+      const state=await response.json();
+      if(!state||typeof state.rearFogStrobe!=='boolean')throw new Error('invalid response');
+      saved=state;
+    }catch(e){failed=true;try{saved=await read()}catch(x){saved=null}}
+    finally{busy=false;++revision;render(failed?'保存失败':undefined)}
+  });
+  refresh();
+  setInterval(refresh,2000);
+})();
+</script>
+<script>
+(()=>{
+  const toggle=document.getElementById('homeNoRebootToggle'),label=document.getElementById('homeNoRebootHint');
+  if(!toggle||!label)return;
+  let busy=false,revision=0,saved=null;
+  function render(message){
+    toggle.checked=!!(saved&&saved.banned&&saved.enabled);
+    toggle.disabled=busy||!saved||!saved.supported;
+    label.textContent=message||(!saved?'状态不可用':!saved.supported?'当前车型不支持':saved.banned!==saved.enabled?'设置不一致，请重新开启':!saved.restore?'需单独开启恢复 TLSSC':'封禁车辆 + 免重启');
+  }
+  async function read(){
+    const response=await fetch('/api/tlssc-replay/status',{cache:'no-store'});
+    if(!response.ok)throw Error('status');
+    const s=await response.json();
+    if(!s||typeof s.supported!=='boolean'||typeof s.enabled!=='boolean'||typeof s.banned!=='boolean'||typeof s.restore!=='boolean')throw Error('invalid status');
+    return s;
+  }
+  async function refresh(){
+    if(busy)return;
+    const request=++revision;
+    try{const s=await read();if(!busy&&request===revision){saved=s;render()}}
+    catch(e){if(!busy&&request===revision){saved=null;render()}}
+  }
+  toggle.addEventListener('change',async()=>{
+    if(busy||!saved||!saved.supported)return;
+    const enabled=toggle.checked?'1':'0';
+    busy=true;++revision;render('正在保存…');let failed=false;
+    try{
+      for(const path of ['/api/features/banned','/api/tlssc-replay/update']){
+        const response=await fetch(path+'?enabled='+enabled,{method:'POST'});
+        if(!response.ok)throw Error('save');
+      }
+    }catch(e){failed=true}
+    try{saved=await read();if(!saved||saved.banned!==(enabled==='1')||saved.enabled!==(enabled==='1'))failed=true}
+    catch(e){saved=null;failed=true}
+    busy=false;++revision;render(failed?'保存未完成，请检查设置':undefined);
+  });
+  refresh();
+  setInterval(refresh,2000);
+})();
 </script>
 </body></html>

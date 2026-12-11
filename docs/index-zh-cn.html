@@ -607,8 +607,10 @@ body.t2-2027 .panel{scroll-padding-bottom:calc(100px + env(safe-area-inset-botto
 @media(max-width:360px){body.t2-2027 #panelOta .otaFileRow{align-items:stretch;flex-direction:column}body.t2-2027 #panelOta .otaFileName{flex:none}}
 </style>
 <style id="v38-preview-controls-style">
-#t2PreviewControls{position:fixed;z-index:70;top:70px;left:calc(50% + 274px);width:230px;padding:18px;border:1px solid #d8d8d6;border-radius:22px;background:#f8f8f6;color:#222226;box-shadow:0 14px 32px rgba(0,0,0,.09);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+#t2PreviewControls{position:fixed;z-index:30;top:70px;left:calc(50% + 274px);width:230px;padding:18px;border:1px solid #d8d8d6;border-radius:22px;background:#f8f8f6;color:#222226;box-shadow:0 14px 32px rgba(0,0,0,.09);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 #t2PreviewControls *{box-sizing:border-box}
+#t2PreviewControls #previewControlsToggle{float:right;margin:0 0 4px 8px;padding:5px 10px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;font-size:11px;cursor:pointer}
+#t2PreviewControls #previewControlsBody[hidden]{display:none}
 #t2PreviewControls .previewControlsEyebrow{font-size:10px;font-weight:700;letter-spacing:.13em;color:#66666b}
 #t2PreviewControls .previewControlsTitle{margin:5px 0 18px;font-size:19px;font-weight:650;letter-spacing:-.025em}
 #t2PreviewControls .previewControlsLabel{display:block;margin:15px 0 7px;font-size:11px;font-weight:650;color:#55555b}
@@ -627,12 +629,15 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewControlsEyebrow,.previewC
 html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelChoices,.previewTopologyChoices,.previewTurnChoices) button{border-color:#505058;color:#e8e8ee}
 html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelChoices,.previewTopologyChoices,.previewTurnChoices) button[aria-pressed="true"]{border-color:#e8e8ee;background:#e8e8ee;color:#1c1c21}
 @media(max-width:1010px){#t2PreviewControls{position:relative;top:auto;left:auto;width:min(520px,calc(100% - 24px));margin:62px auto 12px;padding:14px 16px}#t2PreviewControls .previewControlsTitle{margin-bottom:10px}#t2PreviewControls .previewControlsLabel{margin-top:10px}}
+
+#t2PreviewControls.collapsed .previewControlsTitle{margin-bottom:0}
+
 </style>
 <script id="v38-production-preview-api">
 (()=>{
   const send=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{'Content-Type':'application/json'}}));
   const query=new URLSearchParams(location.search),requestedModel=Number(query.get('previewModel'));
-  const model=[1,2,3,4,5].includes(requestedModel)?requestedModel:1;
+  const model=[1,2,3,4,5].includes(requestedModel)?requestedModel:3;
   const topology=model===1?1:Number(query.get('previewTopology'))===3?3:2;
   const turn=topology===3?0:model===4&&Number(query.get('previewTurn'))!==1?2:1;
   let ap=['OFF','AUTOSTEER','NOA'].includes(query.get('previewAp'))?query.get('previewAp'):'NOA';
@@ -644,20 +649,20 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
   const driverMonitoring={enabled:true,supported:true,active:apActive};
   const visionControl={requestDisabled:false,bus:0,supported:true,bodySupported:model!==1&&topology===2,busSupported:true,busSelectorVisible:model!==1,labEnabled:true,apActive,apFresh:true,stockValid:true,stockBit:1,rxAgeMs:24,rxCount:1240,gateOpen:false,txOk:0,txFail:0,state:'OFF'};
   const country={countrySupported:true,countryMode:0,countryGateOpen:false};
-  const nag={enabled:false,ignoreApState:false,method:nagTorqueSupported?0:1,tsl9Sequence:0,tsl9Window:0,pauseAtZeroSpeed:false,mode:7,humanVariant:1,hoRatePct:50,burstMs:300,pauseMs:2000,targetId:0x488,apStateId:0x399,steeringId:0x370,torque:[]};
+  const nag={torqueRightScrollEnabled:false,torqueRightScrollIntervalSeconds:30,torqueRightScrollPattern:0,tsl9InputMode:0,tsl9RightPeriodicEnabled:false,tsl9RightPeriodicIntervalSeconds:30,enabled:false,ignoreApState:false,method:nagTorqueSupported?0:1,tsl9Sequence:0,tsl9Window:0,pauseAtZeroSpeed:false,mode:7,humanVariant:1,hoRatePct:50,burstMs:300,pauseMs:2000,targetId:0x488,apStateId:0x399,steeringId:0x370,torque:[]};
   const nagStats={torque:0.03,ho:0,injNm:apActive?-0.22:0,injHo:apActive?1:0,rx:90222,txOk:89687,txFail:0,lastTxAgeMs:apActive?15:13900,maxTxGapMs:40,apActive,canAState:1,dasStateValid:true,dasState,dasAgeMs:15,sessionTxOk:18697,lastSkip:'NONE',lastSkipAgeMs:999999,vehicleSpeedValid:true,vehicleSpeedKph:71.2,vehicleSpeedFresh:true,stoppedGate:false,stopCarrierActive:false,humanPhase:apActive?'PEAK':'WAIT',humanMotion:'DRIVING',humanEventType:'HUMAN',humanEventCount:31,humanDirection:-1,humanOutputNm:apActive?-0.22:0,humanCarrier:false,humanSessionAgeMs:18500};
   const scroll={supported:true,routeName:topology===2?'BODY':canB,enabled:false,nagTsl9Selected:nag.enabled&&nag.method===1,sequenceName:nag.enabled&&nag.method===1?'V8.2 +1 / 0 / -1 / 0':'UP / DOWN',intervalSeconds:30,visualRepeatSeconds:2,visualWarningActive:false,visualWarningEpoch:0,warningRemainingMs:0,mux1Rx:1240,physicalDeferrals:0,txUpOk:0,txDownOk:0,txFail:0,lastTxAgeMs:999999,lastTxValue:0};
   const profile={setupMode:false,migrationNotice:false,profile:model,topology,turn,topologyName,canA,canB,nagSupported,nagTorqueSupported,nagTsl9Supported,advancedEapSupported,euUnlockSupported:true,pedalMapSupported,apDriveProfileSupported:pedalMapSupported};
   const features={lab:true,s3xy:true,doorCancel:false,bannedSupported:model!==1,banned:false,tlsscRestoreSupported:true,tlsscRestore:false,pedalMapSupported,apDriveProfileSupported:pedalMapSupported,apDriveProfile:false,apDriveProfileRegenRaw:10};
-  const tlsscReplay={supported:model!==1,enabled:true,cacheValid:false,cacheSaved:false,banned:false,restore:false,stockRx:0,replayOk:0,replayFail:0,replayBusy:0,burst:0};
+  const tlsscReplay={supported:model!==1,enabled:true,cacheValid:false,cacheSaved:false,banned:false,restore:false,stockRx:0,replayOk:0,replayFail:0,replayBusy:0,wakeRearms:0,burst:0};
   const s3xy={bluetoothEnabled:true,bleInitialized:true,autoEnabled:true,pairedCount:2,connectedCount:2,maxDevices:3,devices:[{id:1,name:'Driver Button',address:'AA:BB:CC:DD:EE:FF',state:'READY',connected:true,secure:true,subscribed:true,autoConnect:true,rssi:-48,notifyCount:27,singleAction:'left_blinker',doubleAction:'right_blinker',longAction:'noa_cancel'}],ulcTxOk:0,ulcTxFail:0,ulcAccepted:0,ulcBlocked:0,ulcLastDir:0};
   const r79={fixedPolicy:true,txState:apActive?'ACTIVE':'SUSPENDED',txReason:apActive?'AP engaged':'AP OFF',gearName:'D',dasStateValid:true,dasState,txOk:42118,txFail:0,lastTxValid:true,lastTxAgeMs:apActive?12:13900,transport:'CAN B · '+canB,periodic:'20 Hz',smartMode:1,bit18Mode:1,bit18ModeName:'FORCE 0',runtimeState:apActive?'ACTIVE':'SUSPENDED',stockTemplateValid:true,stockMux1Rx:90222,fastAttempts:42118,fastTxOk:42118,fastTxFail:0,periodicTxOk:48069,periodicTxFail:0,quietArm:12,quietFire:12,quietGuardSkip:0};
-  const homeFast={nag:{torque:.03,apActive,canAState:1},blink:{dasState,dasStateValid:true,displayState:dasState,displayStateValid:true,canReinitializing:false,enabled:true,noaSessionStateName:noaActive?'READY':'INACTIVE'},summon:{canState:1,canStateName:'RUNNING'},cantraffic:{mcpTrafficSeen:true,mcpTrafficOnline:true,mcpTrafficAgeMs:18,twaiTrafficSeen:true,twaiTrafficOnline:true,twaiTrafficAgeMs:22},r79};
-  const homeSlow={blink:{enabled:true,delayMs:300},summon:{tlssc:false,tlsscHighwayGateEnabled:false,tlsscBlockInNoa:false,canState:1,canStateName:'RUNNING'},s3xy,r79,lab3f8:{alcMode:0}};
-  // Preview mock keeps these interactive regardless of selected vehicle, so static
-  // GitHub Pages demos can exercise the toggles without a device.
+  const blink={enabled:true,delayMs:300,dasState,dasStateValid:true,displayState:dasState,displayStateValid:true,noaSessionStateName:noaActive?'READY':'INACTIVE',noaStabilizationSeconds:10,cancelPauseSeconds:20,txMode:0};
+  const ulc={alcMode:0,ulcOffHighwayMode:255,ulcBlindMode:255,stockUlcBlindSpot:0,rxAgeMs:10,txOk:0,txFail:0,gateBlocked:0,policyGateOpen:apActive,stalkConfirmSupported:true,stalkConfirmEnabled:false,stalkConfirmTimingMode:0,autoLaneChangeEnabled:false,autoLaneChangeTargetBus:3,autoLaneChangeGateOpen:false,stalkConfirmCanAName:canA,stalkConfirmCanBName:canB};
+  const homeFast={nag:{torque:.03,apActive,canAState:1},blink,summon:{canState:1,canStateName:'RUNNING'},cantraffic:{mcpTrafficSeen:true,mcpTrafficOnline:true,mcpTrafficAgeMs:18,twaiTrafficSeen:true,twaiTrafficOnline:true,twaiTrafficAgeMs:22},r79};
+  const homeSlow={blink,summon:{tlssc:false,tlsscHighwayGateEnabled:false,tlsscBlockInNoa:false,canState:1,canStateName:'RUNNING'},s3xy,r79,lab3f8:{alcMode:0}};
   const summonRange={supported:true,enabled:false,carAgeMs:999999,stockAgeMs:999999,rxCar:12,rxStock:8,txOk:0,txFail:0,rxEchoOk:0,backupOk:0};
-  const lighting={ok:true,experimental:true,apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,highBeamStrobeSeconds:5,rearFogStrobeSeconds:5,durationMin:2,durationMax:15,running:false,apActive,stalkSupported:true,bodySupported:true,chassisSupported:true,bodyBus:topology===2?1:topology===1?2:0,chassisBus:topology===2||topology===3?2:0,strobeRunning:false,apRunning:false,fogRunning:false,fogEdge:0,owner:0,ownerName:'NONE',txOk:0,txFail:0,txSkip:0};
+  const lighting={ok:true,experimental:true,apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,running:false,apActive,stalkSupported:true,bodySupported:true,chassisSupported:true,bodyBus:topology===2?1:topology===1?2:0,chassisBus:topology===2||topology===3?2:0,highBeamStrobeRunning:false,rearFogStrobeRunning:false,owner:0,ownerName:'NONE',txOk:0,txFail:0,txSkip:0};
   window.__t2PreviewSetAp=next=>{
     if(!['OFF','AUTOSTEER','NOA'].includes(next))return;
     ap=next;dasState={OFF:0,AUTOSTEER:3,NOA:5}[ap];apActive=ap!=='OFF';noaActive=ap==='NOA';
@@ -668,11 +673,15 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
     Object.assign(visionControl,{apActive,gateOpen:visionControl.requestDisabled&&apActive,state:!visionControl.requestDisabled?'OFF':apActive?'READY':'WAIT_AP'});
     homeFast.nag.apActive=apActive;
     Object.assign(homeFast.blink,{dasState,displayState:dasState,noaSessionStateName:noaActive?'READY':'INACTIVE'});
-    lighting.apActive=apActive;
+    lighting.apActive=apActive;ulc.policyGateOpen=apActive;ulc.autoLaneChangeGateOpen=ulc.autoLaneChangeEnabled&&apActive;
   };
   window.fetch=async(input,init={})=>{
     const raw=typeof input==='string'?input:input.url;
     const u=new URL(raw,location.href);
+    if(u.pathname==='/api/lab/service-mode/stats'||u.pathname==='/api/lab/service-mode/send'){
+      const bus=topology===1?'CAN B':topology===2?'CAN A':'Unavailable';
+      return send({ok:true,supported:bus!=='Unavailable',available:bus!=='Unavailable',bus});
+    }
     if(u.pathname==='/api/profile/status')return send(profile);
     if(u.pathname==='/api/features/status')return send(features);
     if(u.pathname==='/api/summon/stats')return send(homeSlow.summon);
@@ -727,7 +736,28 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       return send(visionControl);
     }
     if(u.pathname==='/api/nag/stats')return send(nagStats);
+    if(u.pathname==='/api/features/door-cancel'){features.doorCancel=u.searchParams.get('enabled')==='1';return send(features);}
+    if(u.pathname==='/api/blinkA/stats')return send(blink);
+    if(u.pathname==='/api/blinkA/enable'||u.pathname==='/api/blinkA/disable'){blink.enabled=u.pathname.endsWith('/enable');return send(blink);}
+    if(u.pathname==='/api/blinkA/delay'){blink.delayMs=Number(u.searchParams.get('ms'));return send(blink);}
+    if(u.pathname==='/api/blinkA/timing'){for(const key of ['noaStabilizationSeconds','cancelPauseSeconds'])if(u.searchParams.has(key))blink[key]=Number(u.searchParams.get(key));return send(blink);}
+    if(u.pathname==='/api/blinkA/tx-mode'){blink.txMode=Number(u.searchParams.get('mode'));return send(blink);}
+    if(u.pathname==='/api/ulc/stats'||u.pathname==='/api/lab/auto-lane-change/stats')return send(ulc);
+    if(u.pathname==='/api/ulc/update'){
+      if(u.searchParams.has('alcOff'))ulc.alcMode=u.searchParams.get('alcOff')==='1'?2:0;
+      for(const [param,key] of [['ulcOff','ulcOffHighwayMode'],['blind','ulcBlindMode']])if(u.searchParams.has(param))ulc[key]=u.searchParams.get(param)==='stock'?255:Number(u.searchParams.get(param));
+      if(u.searchParams.has('confirm'))ulc.stalkConfirmEnabled=u.searchParams.get('confirm')==='1';
+      if(u.searchParams.has('timing'))ulc.stalkConfirmTimingMode=Number(u.searchParams.get('timing'));
+      homeSlow.lab3f8=ulc;return send(ulc);
+    }
+    if(u.pathname==='/api/lab/auto-lane-change/update'){
+      if(u.searchParams.has('enabled'))ulc.autoLaneChangeEnabled=u.searchParams.get('enabled')==='1';
+      if(u.searchParams.has('bus'))ulc.autoLaneChangeTargetBus=Number(u.searchParams.get('bus'));
+      ulc.autoLaneChangeGateOpen=ulc.autoLaneChangeEnabled&&apActive;return send(ulc);
+    }
     if(u.pathname==='/api/nag/update'){
+      for(const key of ['torqueRightScrollEnabled','tsl9RightPeriodicEnabled'])if(u.searchParams.has(key))nag[key]=u.searchParams.get(key)==='1';
+      for(const key of ['torqueRightScrollIntervalSeconds','torqueRightScrollPattern','tsl9InputMode','tsl9RightPeriodicIntervalSeconds'])if(u.searchParams.has(key))nag[key]=Number(u.searchParams.get(key));
       if(u.searchParams.has('ignoreApState'))nag.ignoreApState=u.searchParams.get('ignoreApState')==='1';
       if(u.searchParams.has('enabled'))nag.enabled=u.searchParams.get('enabled')==='1';
       if(u.searchParams.has('pauseAtZeroSpeed'))nag.pauseAtZeroSpeed=u.searchParams.get('pauseAtZeroSpeed')==='1';
@@ -759,12 +789,10 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       if(u.searchParams.has('highBeamStrobe'))lighting.highBeamStrobe=u.searchParams.get('highBeamStrobe')==='1';
       if(u.searchParams.has('rearFogStrobe'))lighting.rearFogStrobe=u.searchParams.get('rearFogStrobe')==='1';
       if(u.searchParams.has('dynamicBrakeMode'))lighting.dynamicBrakeMode=Number(u.searchParams.get('dynamicBrakeMode'));
-      if(u.searchParams.has('highBeamStrobeSeconds'))lighting.highBeamStrobeSeconds=Number(u.searchParams.get('highBeamStrobeSeconds'));
-      if(u.searchParams.has('rearFogStrobeSeconds'))lighting.rearFogStrobeSeconds=Number(u.searchParams.get('rearFogStrobeSeconds'));
       lighting.stalkSupported=true;
       lighting.bodySupported=true;
       lighting.chassisSupported=true;
-      lighting.apActive=apActive;
+      lighting.apActive=apActive;ulc.policyGateOpen=apActive;ulc.autoLaneChangeGateOpen=ulc.autoLaneChangeEnabled&&apActive;
       return send(lighting);
     }
     if(u.pathname==='/api/nag/mode'){nag.mode=Number(u.searchParams.get('m'));return send(nag);}
@@ -775,19 +803,82 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       if(groups==='home-fast')return send({fast:homeFast,...(u.searchParams.has('slow')?{slow:homeSlow}:{})});
       if(groups==='home-slow')return send(homeSlow);
       if(groups==='lab-lite')return send({r79,alc:{alcValid:true,alcRaw:apActive?8:0,alcAgeMs:10,lane239Valid:true,lane239AgeMs:14,leftLaneExists:1,leftLineUsageRaw:2,leftForkRaw:0,rightLaneExists:1,rightLineUsageRaw:2,rightForkRaw:0},dmsNag:driverMonitoring});
-      if(groups==='settings-lite')return send({system:{fwVersion:'3.27.0'},blink:{delayMs:300},summon:{sessionActive:false},s3xy,lab3f8:{alcMode:0},r79});
+      if(groups==='settings-lite')return send({system:{fwVersion:'3.27.0'},blink,summon:{sessionActive:false},s3xy,lab3f8:ulc,r79});
       if(groups==='system')return send({system:{fwVersion:'3.27.0'}});
       return send({});
     }
     return send({ok:true});
   };
 })();
+
+// Offline Lighting preview only: no vehicle or controller is contacted.
+(()=>{
+  const original=window.fetch;
+  const saved={apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0};
+  const reply=(value,status=200)=>Promise.resolve(new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}}));
+  window.fetch=(input,init={})=>{
+    const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');
+    if(path!=='/api/lighting/stats'&&path!=='/api/lighting/update')return original(input,init);
+    const state=window.__t2PreviewState||{},model=state.model??window.__t2ProfileId??6,topology=state.topology??2;
+    const supported=model!==6&&topology!==3,stalkSupported=supported&&state.turn===1;
+    if(window.__t2DemoRequests)window.__t2DemoRequests.push({path,query:u.search,method:init.method||'GET'});
+    if(path.endsWith('/update')){
+      if(!supported)return reply({error:'lighting-not-supported-for-profile-topology'},409);
+      if(init.method!=='POST')return reply({error:'method-not-allowed'},405);
+      const next={...saved};
+      for(const [key,value] of u.searchParams){
+        if(!Object.hasOwn(saved,key)||!(key==='dynamicBrakeMode'?['0','1','2']:['0','1']).includes(value))return reply({error:'invalid-setting'},400);
+        if(['apForcedHighBeam','highBeamStrobe'].includes(key)&&value==='1'&&!stalkSupported)return reply({error:'stalk-required'},409);
+        next[key]=key==='dynamicBrakeMode'?Number(value):value==='1';
+      }
+      Object.assign(saved,next);
+    }
+    return reply({ok:true,...saved,supported,stalkSupported,bus:!supported?'Unavailable':model===1?'CAN B':'CAN A',apActive:state.ap!=='OFF',running:false,highBeamStrobeRunning:false,rearFogStrobeRunning:false,txOk:0,txFail:0});
+  };
+})();
+
+// Offline Force injection settings; no CAN frame or TX is fabricated.
+(()=>{
+ const original=window.fetch;let force=false,interval=150;
+ const send=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
+ async function status(input,init){const s=await (await original(input,init)).json(),f=await (await original('/api/features/status')).json(),model=window.__t2PreviewState?.model??window.__t2ProfileId;return {...s,restoreForce:force,restoreIntervalMs:interval,restoreTxOk:0,restoreTxFail:0,restoreTemplateValid:false,tlsscRestore:!!f.tlsscRestore,restoreSupported:!!f.tlsscRestoreSupported,restoreBus:[1,6].includes(model)?'CAN A':'CAN B'};}
+ window.fetch=async(input,init={})=>{
+  const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');
+  if(path==='/api/lab/service-mode/stats')return send(await status(input,init));
+  if(path!=='/api/service-mode/force')return original(input,init);
+  window.__t2DemoRequests?.push({path,query:u.search,method:init.method||'GET'});
+  const enabled=u.searchParams.get('enabled'),raw=u.searchParams.get('intervalMs')??'',ms=Number(raw);
+  if(init.method!=='POST')return send({error:'method-not-allowed'},405);
+  if(!['0','1'].includes(enabled)||!/^\d{1,5}$/.test(raw)||ms<10||ms>60000)return send({error:'invalid-force-settings'},400);
+  const f=await (await original('/api/features/status')).json();if(enabled==='1'&&!f.tlsscRestoreSupported)return send({error:'restore-not-supported'},409);
+  force=enabled==='1';interval=ms;return send(await status('/api/lab/service-mode/stats',{}));
+ };
+})();
+
+(()=>{
+ const original=window.fetch;let enabled=false;
+ window.fetch=async(input,init={})=>{
+  const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');
+  if(path!=='/api/r79/stats'&&path!=='/api/r79/smart-summon')return original(input,init);
+  const supported=(window.__t2PreviewState?.model??window.__t2ProfileId)!==6;
+  if(path.endsWith('/smart-summon')){
+   window.__t2DemoRequests?.push({path,query:u.search,method:init.method||'GET'});
+   const raw=u.searchParams.get('enabled');let error=init.method!=='POST'?'method-not-allowed':!['0','1'].includes(raw)?'invalid-enabled':raw==='1'&&!supported?'0x3F8-not-supported-on-model-sx':'';
+   if(error)return new Response(JSON.stringify({error}),{status:error==='method-not-allowed'?405:error==='invalid-enabled'?400:409,headers:{'Content-Type':'application/json'}});
+   enabled=raw==='1';
+  }
+  const s=await(await original('/api/r79/stats')).json();return new Response(JSON.stringify({...s,smartSummonSupported:supported,smartSummonEnabled:enabled&&supported}),{status:200,headers:{'Content-Type':'application/json'}});
+ };
+})();
+
 </script>
 </head>
 <body class="t2-2027" data-ap="STANDBY">
 <aside aria-label="Preview controls" id="t2PreviewControls">
+  <button id="previewControlsToggle" type="button" aria-expanded="true" aria-controls="previewControlsBody">收起</button>
   <div class="previewControlsEyebrow">PREVIEW CONTROLS</div>
   <div class="previewControlsTitle">Home simulator</div>
+  <div id="previewControlsBody">
   <div class="previewControlsLabel">AP state</div>
   <div aria-label="AP state" class="previewApChoices" role="group">
     <button data-preview-ap="OFF" type="button">OFF</button>
@@ -816,7 +907,9 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
     </div>
   </div>
   <p class="previewControlsNote">Preview data only. Selection does not change firmware settings or send CAN.</p>
+  </div>
 </aside>
+
 
 <section aria-label="车辆配置设置" class="setupShell" id="vehicleSetup">
 <div class="setupInner">
@@ -880,7 +973,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <section class="card homeBus homeCanACard"><div class="homeBusTop"><div class="homeBusName" data-role="PARTY" id="homeCanAName">CAN A</div><div class="badge" id="canABadge">—</div></div><div class="homeBusVal" id="canATraffic">等待中</div><div class="homeBusMeta" id="canAAge">尚无报文</div></section>
 <section class="card homeBus homeCanBCard"><div class="homeBusTop"><div class="homeBusName" data-role="VH" id="homeCanBName">CAN B</div><div class="badge" id="canBBadge">—</div></div><div class="homeBusVal" id="canBTraffic">等待中</div><div class="homeBusMeta" id="canBAge">尚无报文</div></section>
 </div>
-<section class="homeExperimental" id="homeExperimental"><div class="sectionhead"><div class="sectiontitle">实验玩车区</div><div class="sectionnote">慎点 · 改的是车的行为</div></div><div class="homeExperimentalGrid"><div class="quickMini"><div class="qt">远光频闪</div><div class="qs" id="homeStrobeHint">正在读取…</div><label class="toggle"><input id="homeStrobeToggle" type="checkbox" disabled aria-label="远光频闪"/><span class="track"></span></label></div><div class="quickMini"><div class="qt">无限召唤距离</div><div class="qs" id="homeSummonRangeHint">正在读取…</div><label class="toggle"><input id="homeSummonRangeToggle" type="checkbox" disabled aria-label="无限召唤距离"/><span class="track"></span></label></div></div></section>
+<section class="homeExperimental" id="homeExperimental"><div class="sectionhead"><div class="sectiontitle">实验玩车区</div><div class="sectionnote">慎点 · 改的是车的行为</div></div><div class="homeExperimentalGrid"><div class="quickMini"><div class="qt">远光频闪</div><div class="qs" id="homeStrobeHint">正在读取…</div><label class="toggle"><input id="homeStrobeToggle" type="checkbox" disabled aria-label="远光频闪"/><span class="track"></span></label></div><div class="quickMini"><div class="qt">后雾灯频闪</div><div class="qs" id="homeRearFogHint">正在读取…</div><label class="toggle"><input id="homeRearFogToggle" type="checkbox" disabled aria-label="后雾灯频闪"/><span class="track"></span></label></div><div class="quickMini"><div class="qt">无限召唤距离</div><div class="qs" id="homeSummonRangeHint">正在读取…</div><label class="toggle"><input id="homeSummonRangeToggle" type="checkbox" disabled aria-label="无限召唤距离"/><span class="track"></span></label></div><div class="quickMini"><div class="qt">TLSSC 免重启</div><div class="qs" id="homeNoRebootHint">正在读取…</div><label class="toggle"><input id="homeNoRebootToggle" type="checkbox" disabled aria-label="TLSSC 免重启"/><span class="track"></span></label></div></div></section>
 </main>
 <main class="page" data-page="devices">
 <div class="pageTitle">设备</div><div class="pageSub">直接与 T-2CAN 配对的 S3XY 按钮。</div>
@@ -915,7 +1008,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 </section>
 <div class="sectionhead"><div class="sectiontitle">实验功能</div></div>
 <section class="card" id="experimentalSettingsCard">
-<div class="settingToggleRow"><div><div class="listkey">召唤距离实验</div><div class="listdesc">仅 Model Y Legacy · 开关保持</div><div class="listdesc" id="summonRangeStatus">正在读取状态</div></div><label class="toggle"><input id="summonRangeToggle" type="checkbox" disabled/><span class="track"></span></label></div>
+<div class="listrow"><div><div class="listkey">召唤距离实验</div><div class="listdesc">仅 Model Y Legacy · 开关保持</div><div class="listdesc" id="summonRangeStatus">正在读取状态</div></div><label class="toggle"><input id="summonRangeToggle" type="checkbox" disabled/><span class="track"></span></label></div>
 <div class="listrow clickable" data-panel="panelR79"><div><div class="listkey">R79 模式</div><div class="listdesc">选择 R79 覆盖模式及应用时机。</div></div><span class="chev">›</span></div>
 <div id="fsdLabSection" class="listrow clickable modelSMenuHidden hiddenByProfile" data-panel="panelFsdVisualisation"><div><div class="listkey">FSD 可视化</div><div class="listdesc">实验功能</div></div><span class="chev">›</span></div>
 <div class="listrow clickable" data-panel="panelCountry" id="countryOverrideSettingsRow"><div><div class="listkey">国家 / 地图</div><div class="listdesc">更改国家和地图信号。</div></div><div class="rowRight"><span class="value" id="countryOverrideRowState">原厂 / 原厂</span><span class="chev">›</span></div></div>
@@ -1014,9 +1107,26 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 </div>
 <section class="panel" id="panelServiceModeSettings"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn"><svg aria-hidden="true" class="backIcon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">设置</div></div><div class="panelHero">服务模式</div><div class="panelSub" id="serviceModeBus">车身</div><section class="card" id="serviceModeSection"><div class="labControlRow"><div><div class="labControlTitle">开启服务模式</div><div class="labControlSub">0x339 · DLC 8</div></div><button type="button" class="btn" id="serviceModeEnter" disabled>开启</button></div><div class="softNote" id="serviceModeStatus" role="status" aria-live="polite">等待 BODY 总线可用。</div></section><div class="sectionhead dangerZoneHead" id="bannedDangerHead"><div class="sectiontitle"><span class="statusTag">危险</span></div><div class="sectionnote"></div></div><section class="card bannedDangerZone" id="bannedDangerZone">
 <div class="listrow vehicleStatusRestore" id="tlsscRestoreRow"><div><div class="listkey dangerKey">恢复 TLSSC</div><div class="listdesc dangerDesc" id="tlsscRestoreDesc">TLSSC 恢复覆盖可能导致封禁</div></div><label class="toggle"><input id="tlsscRestoreToggle" type="checkbox"/><span class="track"></span></label></div>
+<div class="listrow" id="previewTlsscCombinedRow" hidden>
+  <div><div class="listkey">TLSSC 免重启</div><div class="listdesc">同时设置封禁车辆与免重启；补发还需单独开启「恢复 TLSSC」。</div><div class="listdesc" id="previewTlsscCombinedState" role="status"></div></div>
+  <label class="toggle"><input id="previewTlsscCombinedToggle" type="checkbox"/><span class="track"></span></label>
+</div>
+
 <div class="listrow vehicleStatusRestore" id="tlsscBannedRow"><div><div class="listkey">封禁车辆</div><div class="listdesc">标准 Model 3/Y 上启用 TLSSC 免重启所需。</div></div><label class="toggle"><input id="tlsscBannedToggle" type="checkbox"/><span class="track"></span></label></div>
 <div class="listrow vehicleStatusRestore" id="tlsscReplayRow"><div><div class="listkey">TLSSC 免重启</div><div class="listdesc">0x331 · 缓存并在上电后补发补丁配置（60 秒 / 10 Hz），免去每次重启车机</div></div><label class="toggle"><input id="tlsscReplayToggle" type="checkbox" disabled/><span class="track"></span></label></div>
 <div class="listrow vehicleStatusRestore" id="tlsscReplayStatusRow"><div><div class="listkey">免重启状态</div><div class="listdesc" id="tlsscReplayStatus" role="status">正在加载状态…</div></div></div>
+<div class="body" id="previewTlsscDetails" hidden>
+  <div class="softNote">详细记录布局 · 仅预览模拟，当前固件并未提供全部字段</div>
+  <div class="r"><span class="rk2">缓存的 0x331</span><span id="previewTlsscCache">—</span></div>
+  <div class="r"><span class="rk2">原车 0x331 接收数</span><span id="previewTlsscStock">0</span></div>
+  <div class="r"><span class="rk2">补发成功 / 失败</span><span id="previewTlsscReplay">0 / 0</span></div>
+  <div class="r"><span class="rk2">让位：忙碌 / 门控</span><span id="previewTlsscYield">0 / —</span></div>
+  <div class="r"><span class="rk2">补丁转发成功 / 失败</span><span id="previewTlsscPatch">— / —</span></div>
+  <div class="r"><span class="rk2">唤醒后重新布防</span><span id="previewTlsscWake">0</span></div>
+  <div class="r"><span class="rk2">补发窗口</span><span id="previewTlsscWindow">—</span></div>
+  <div class="softNote">— 表示当前接口没有提供该明细。</div>
+</div>
+
 </section></div></section>
 <section class="panel" id="panelFsdVisualisation"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn"><svg aria-hidden="true" class="backIcon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">设置</div></div><div class="panelHero">FSD 可视化</div><div class="panelSub">实验功能</div><section class="card">
 <div class="settingToggleRow"><div><div class="listkey">UI_enableFullSelfDriving</div><div class="listdesc">0x3FD · MUX 0 · bit 46 → 1 · 回显</div></div><label class="toggle"><input id="fsdEnableEcho" type="checkbox" disabled/><span class="track"></span></label></div>
@@ -1203,12 +1313,11 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <section class="panel" id="panelLighting"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn">‹</button><div class="paneltitle">设置</div></div><div class="panelHero">灯光功能</div><div class="panelSub">实验性。拨杆远光、后雾灯频闪、动态刹车灯。没有实车验收结论。</div>
 <section class="card">
 <div class="labControlRow"><div><div class="labControlTitle">自动驾驶时手动开远光</div><div class="labControlSub">AP 中向前推一次杆开启，再推一次关闭。</div></div><label class="toggle"><input aria-label="自动驾驶时手动开远光" id="lightingAp" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">远光灯频闪</div><div class="labControlSub">快拉三次启动，再拉一次停止。亮灭各 70 ms。到设定秒数自动停止。</div></div><label class="toggle"><input aria-label="远光灯频闪" id="lightingHighStrobe" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">后雾灯频闪</div><div class="labControlSub">按住右滚轮并下滚左滚轮。最多 20 次，半周期 100 ms。超过设定秒数提前停止。</div></div><label class="toggle"><input aria-label="后雾灯频闪" id="lightingRearFog" type="checkbox" disabled/><span class="track"></span></label></div>
+<div class="labControlRow"><div><div class="labControlTitle">远光灯频闪</div><div class="labControlSub">快拉三次启动，再拉一次停止。亮灭各 70 ms。</div></div><label class="toggle"><input aria-label="远光灯频闪" id="lightingHighStrobe" type="checkbox" disabled/><span class="track"></span></label></div>
+<div class="labControlRow"><div><div class="labControlTitle">后雾灯频闪</div><div class="labControlSub">按住右滚轮并下滚左滚轮。最多 20 次，半周期 100 ms。</div></div><label class="toggle"><input aria-label="后雾灯频闪" id="lightingRearFog" type="checkbox" disabled/><span class="track"></span></label></div>
 <div class="labControlRow"><div><div class="labControlTitle">动态刹车灯</div><div class="labControlSub">用刹车灯提醒后车。</div></div><select aria-label="动态刹车灯" class="selectArrow labSelect" id="lightingBrake" disabled><option value="0">关闭</option><option value="1">轻踩</option><option value="2">重踩</option></select></div>
-<div class="body"><div class="fieldgrid"><div class="field"><label for="lightingHighSeconds">远光频闪时长（秒）</label><input id="lightingHighSeconds" type="number" inputmode="numeric" min="2" max="15" step="1" value="5" disabled/></div><div class="field"><label for="lightingRearSeconds">后雾灯频闪时长（秒）</label><input id="lightingRearSeconds" type="number" inputmode="numeric" min="2" max="15" step="1" value="5" disabled/></div></div></div>
 </section>
-<div class="softNote">时长 2–15 秒，默认 5 秒，没有不限时档。无拨杆车辆不能打开两项拨杆功能。自动转向灯正在发 0x249 时，频闪会让开。</div>
+<div class="softNote">无拨杆车型无法开启拨杆远光功能。</div>
 <div class="softNote" id="lightingStatus" role="status">正在加载…</div>
 </div></section>
 <section class="panel" id="panelContinuousAp"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn"><svg aria-hidden="true" class="backIcon" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">设置</div></div><div class="panelHero">连续 AP（实验性）</div><div class="panelSub">车辆准备就绪后，在打灯变道后重新接入 AP。</div>
@@ -1568,9 +1677,9 @@ let lightingSaved=null,lightingBusy=false;
 function lightingLiveText(s){
   if(!s)return '正在加载…';
   const parts=[];
-  if(s.strobeRunning)parts.push('爆闪运行');
-  if(s.apRunning)parts.push('AP 远光');
-  if(s.fogRunning)parts.push('后雾灯 '+(s.fogEdge||0)+'/40');
+  if(s.highBeamStrobeRunning)parts.push('爆闪运行');
+  if(s.running)parts.push('AP 远光');
+  if(s.rearFogStrobeRunning)parts.push('后雾灯频闪');
   parts.push('TX '+(s.txOk||0)+(s.txFail?' / 失败 '+s.txFail:''));
   if(s.stalkSupported===false)parts.push('无拨杆');
   if(s.bodySupported===false)parts.push('没有 BODY 总线');
@@ -1578,17 +1687,12 @@ function lightingLiveText(s){
   return parts.join(' · ');
 }
 function renderLighting(s){
-  const locked=lightingBusy||!s;
+  const locked=lightingBusy||!s||s.supported===false;
   const a=$('lightingAp'),b=$('lightingHighStrobe'),f=$('lightingRearFog'),k=$('lightingBrake');
-  const hs=$('lightingHighSeconds'),rs=$('lightingRearSeconds');
   if(a){a.checked=!!(s&&s.apForcedHighBeam);a.disabled=locked||!s||(s.stalkSupported!==true&&!s.apForcedHighBeam);}
   if(b){b.checked=!!(s&&s.highBeamStrobe);b.disabled=locked||!s||(s.stalkSupported!==true&&!s.highBeamStrobe);}
   if(f){f.checked=!!(s&&s.rearFogStrobe);f.disabled=locked;}
   if(k){if(document.activeElement!==k)k.value=String(s&&s.dynamicBrakeMode!==undefined?s.dynamicBrakeMode:0);k.disabled=locked;}
-  if(hs&&document.activeElement!==hs)hs.value=String((s&&s.highBeamStrobeSeconds)||5);
-  if(hs)hs.disabled=locked;
-  if(rs&&document.activeElement!==rs)rs.value=String((s&&s.rearFogStrobeSeconds)||5);
-  if(rs)rs.disabled=locked;
 }
 async function fetchLighting(){
   if(lightingBusy)return;
@@ -1597,14 +1701,13 @@ async function fetchLighting(){
 }
 function lightingValue(key){
   if(key==='dynamicBrakeMode')return $('lightingBrake').value;
-  const id={apForcedHighBeam:'lightingAp',highBeamStrobe:'lightingHighStrobe',rearFogStrobe:'lightingRearFog',highBeamStrobeSeconds:'lightingHighSeconds',rearFogStrobeSeconds:'lightingRearSeconds'}[key];
+  const id={apForcedHighBeam:'lightingAp',highBeamStrobe:'lightingHighStrobe',rearFogStrobe:'lightingRearFog'}[key];
   const el=$(id);
   return el.type==='checkbox'?(el.checked?'1':'0'):el.value;
 }
 async function updateLighting(key){
   if(lightingBusy||!lightingSaved)return;
   const value=lightingValue(key);
-  if(key==='highBeamStrobeSeconds'||key==='rearFogStrobeSeconds'){const n=Number(value);if(!Number.isInteger(n)||n<2||n>15){renderLighting(lightingSaved);return;}}
   lightingBusy=true;renderLighting(lightingSaved);
   const st=$('lightingStatus');
   let note='';
@@ -1616,8 +1719,6 @@ $('lightingAp').onchange=()=>updateLighting('apForcedHighBeam');
 $('lightingHighStrobe').onchange=()=>updateLighting('highBeamStrobe');
 $('lightingRearFog').onchange=()=>updateLighting('rearFogStrobe');
 $('lightingBrake').onchange=()=>updateLighting('dynamicBrakeMode');
-$('lightingHighSeconds').onchange=()=>updateLighting('highBeamStrobeSeconds');
-$('lightingRearSeconds').onchange=()=>updateLighting('rearFogStrobeSeconds');
 fetchLighting().catch(()=>{});
 function continuousApMethodSupported(s,m){return Number(m)===1?s?.stalkSupported===true:Number(m)===2?s?.scrollSingleSupported===true:Number(m)===3?s?.scrollDoubleSupported===true:false}
 function continuousApResponse(s){if(!s||typeof s.enabled!=='boolean'||!Number.isInteger(s.method)||s.method<0||s.method>3||typeof s.supported!=='boolean')throw new Error("设置不可用");return s}
@@ -2570,7 +2671,7 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
   }
   async function refreshFeatures(){try{applyFeatures(await jget('/api/features/status'))}catch(e){}}
   let tlsscReplaySaving=false,tlsscReplayRevision=0;
-  async function refreshTlsscReplay(){const revision=++tlsscReplayRevision;try{const s=await jget('/api/tlssc-replay/status');if(tlsscReplaySaving||revision!==tlsscReplayRevision)return;q('tlsscReplayToggle').checked=!!s.enabled;q('tlsscReplayToggle').disabled=!s.supported;let status='正在加载状态…';if(!s.supported)status='当前车型或接线不支持';else if(!s.enabled)status='关闭 · 上电后仍需手动重启一次车机';else if(!s.banned||!s.restore)status='已开启 · 需同时打开「封禁车辆」与「恢复 TLSSC」才会补发';else if(!s.cacheValid)status='已就绪 (CAN B) · 尚无缓存帧，等待原车首条 0x331';else if(!s.cacheSaved)status='已就绪 · 正在保存首帧…';else{status='已缓存 · 原车 '+s.stockRx+' · 发送 '+s.replayOk+' · 失败 '+s.replayFail;if(s.replayBusy)status+=' · 让位 '+s.replayBusy}q('tlsscReplayStatus').textContent=status}catch(e){if(revision===tlsscReplayRevision)q('tlsscReplayStatus').textContent='状态不可用'}}
+  async function refreshTlsscReplay(){const revision=++tlsscReplayRevision;try{const s=await jget('/api/tlssc-replay/status');if(tlsscReplaySaving||revision!==tlsscReplayRevision)return;q('tlsscReplayToggle').checked=!!s.enabled;q('tlsscReplayToggle').disabled=!s.supported;let status='正在加载状态…';if(!s.supported)status='当前车型或接线不支持';else if(!s.enabled)status='关闭 · 上电后仍需手动重启一次车机';else if(!s.banned||!s.restore)status='等待启用免重启并打开「恢复 TLSSC」';else if(!s.cacheValid)status='已就绪 (CAN B) · 尚无缓存帧，等待原车首条 0x331';else if(!s.cacheSaved)status='已就绪 · 正在保存首帧…';else{status='已缓存 · 原车 '+s.stockRx+' · 发送 '+s.replayOk+' · 失败 '+s.replayFail;if(s.replayBusy)status+=' · 让位 '+s.replayBusy}q('tlsscReplayStatus').textContent=status}catch(e){if(revision===tlsscReplayRevision)q('tlsscReplayStatus').textContent='状态不可用'}}
   q('tlsscBannedToggle').onchange=async e=>{try{applyFeatures(await featurePostJson('/api/features/banned?enabled='+(e.target.checked?1:0)))}catch(x){await refreshFeatures()}await refreshTlsscReplay()};
   q('tlsscReplayToggle').onchange=async e=>{if(tlsscReplaySaving)return;tlsscReplaySaving=true;++tlsscReplayRevision;e.target.disabled=true;try{await featurePostJson('/api/tlssc-replay/update?enabled='+(e.target.checked?1:0))}catch(x){}finally{tlsscReplaySaving=false;await refreshTlsscReplay()}};
   setInterval(()=>{if(universalBootReady&&q('panelServiceModeSettings').classList.contains('show'))refreshTlsscReplay()},1500);
@@ -2729,6 +2830,15 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
   const state=window.__t2PreviewState;
   if(!state)return;
   const q=id=>document.getElementById(id);
+  const controlsToggle=q('previewControlsToggle'), controlsBody=q('previewControlsBody');
+  function setControlsCollapsed(collapsed){
+    controlsBody.hidden=collapsed;
+    q('t2PreviewControls').classList.toggle('collapsed',collapsed);
+    controlsToggle.setAttribute('aria-expanded',String(!collapsed));
+    controlsToggle.textContent=collapsed?'展开':'收起';
+  }
+  controlsToggle.onclick=()=>setControlsCollapsed(!controlsBody.hidden);
+  setControlsCollapsed(window.innerWidth<=1010);
   function navigate(values){
     const url=new URL(location.href);
     const next={...state,...values};
@@ -2770,6 +2880,7 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
     button.onclick=()=>navigate({turn});
   });
 })();
+
 </script>
 <script>
 (()=>{
@@ -2852,6 +2963,129 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
   });
   refresh();
   setInterval(refresh,2000);
+})();
+
+</script>
+<script>
+(()=>{
+  const toggle=document.getElementById('homeRearFogToggle'),label=document.getElementById('homeRearFogHint');
+  if(!toggle||!label)return;
+  let busy=false,revision=0,saved=null;
+  function render(message){
+    toggle.checked=saved?.rearFogStrobe===true;
+    toggle.disabled=busy||!saved||saved.supported===false;
+    label.textContent=message||(!saved||saved.supported===false?'当前固件不支持':'右滚轮按住 + 左滚轮下滚');
+  }
+  async function read(){
+    const response=await fetch('/api/lighting/stats',{cache:'no-store'});
+    if(!response.ok)throw new Error('status');
+    const state=await response.json();
+    if(!state||typeof state.rearFogStrobe!=='boolean')throw new Error('invalid status');
+    return state;
+  }
+  async function refresh(){
+    if(busy)return;
+    const request=++revision;
+    try{const next=await read();if(!busy&&request===revision){saved=next;render()}}
+    catch(e){if(!busy&&request===revision){saved=null;render()}}
+  }
+  toggle.addEventListener('change',async()=>{
+    if(busy||!saved||saved.supported===false)return;
+    const enabled=toggle.checked;
+    busy=true;++revision;render('正在保存…');let failed=false;
+    try{
+      const response=await fetch('/api/lighting/update?rearFogStrobe='+(enabled?'1':'0'),{method:'POST'});
+      if(!response.ok)throw new Error('save');
+      const state=await response.json();
+      if(!state||typeof state.rearFogStrobe!=='boolean')throw new Error('invalid response');
+      saved=state;
+    }catch(e){failed=true;try{saved=await read()}catch(x){saved=null}}
+    finally{busy=false;++revision;render(failed?'保存失败':undefined)}
+  });
+  refresh();
+  setInterval(refresh,2000);
+})();
+</script>
+<script>
+(()=>{
+  const toggle=document.getElementById('homeNoRebootToggle'),label=document.getElementById('homeNoRebootHint');
+  if(!toggle||!label)return;
+  let busy=false,revision=0,saved=null;
+  function render(message){
+    toggle.checked=!!(saved&&saved.banned&&saved.enabled);
+    toggle.disabled=busy||!saved||!saved.supported;
+    label.textContent=message||(!saved?'状态不可用':!saved.supported?'当前车型不支持':saved.banned!==saved.enabled?'设置不一致，请重新开启':!saved.restore?'需单独开启恢复 TLSSC':'封禁车辆 + 免重启');
+  }
+  async function read(){
+    const response=await fetch('/api/tlssc-replay/status',{cache:'no-store'});
+    if(!response.ok)throw Error('status');
+    const s=await response.json();
+    if(!s||typeof s.supported!=='boolean'||typeof s.enabled!=='boolean'||typeof s.banned!=='boolean'||typeof s.restore!=='boolean')throw Error('invalid status');
+    return s;
+  }
+  async function refresh(){
+    if(busy)return;
+    const request=++revision;
+    try{const s=await read();if(!busy&&request===revision){saved=s;render()}}
+    catch(e){if(!busy&&request===revision){saved=null;render()}}
+  }
+  toggle.addEventListener('change',async()=>{
+    if(busy||!saved||!saved.supported)return;
+    const enabled=toggle.checked?'1':'0';
+    busy=true;++revision;render('正在保存…');let failed=false;
+    try{
+      for(const path of ['/api/features/banned','/api/tlssc-replay/update']){
+        const response=await fetch(path+'?enabled='+enabled,{method:'POST'});
+        if(!response.ok)throw Error('save');
+      }
+    }catch(e){failed=true}
+    try{saved=await read();if(!saved||saved.banned!==(enabled==='1')||saved.enabled!==(enabled==='1'))failed=true}
+    catch(e){saved=null;failed=true}
+    busy=false;++revision;render(failed?'保存未完成，请检查设置':undefined);
+  });
+  refresh();
+  setInterval(refresh,2000);
+})();
+</script>
+<style>#previewTlsscDetails[hidden],#previewTlsscCombinedRow[hidden],#tlsscBannedRow,#tlsscReplayRow{display:none!important}</style>
+<script>
+(()=>{
+  const q=id=>document.getElementById(id), details=q('previewTlsscDetails');
+  const row=q('previewTlsscCombinedRow'), toggle=q('previewTlsscCombinedToggle');
+  if(!details||!row||!toggle)return;
+  let saving=false,revision=0;
+  async function refreshPreviewTlsscDetails(){
+    const current=++revision;
+    try{
+      const response=await fetch('/api/tlssc-replay/status');
+      if(!response.ok)throw Error('status unavailable');
+      const s=await response.json();
+      if(saving||current!==revision)return;
+      details.hidden=row.hidden=!s.supported;
+      if(!s.supported)return;
+      toggle.checked=!!s.banned&&!!s.enabled;
+      q('previewTlsscCombinedState').textContent=!!s.banned!==!!s.enabled?'两项状态不一致，打开开关可同步启用。':'';
+      q('previewTlsscCache').textContent='—';
+      q('previewTlsscStock').textContent=String(s.stockRx??0);
+      q('previewTlsscReplay').textContent=(s.replayOk??0)+' / '+(s.replayFail??0);
+      q('previewTlsscYield').textContent=(s.replayBusy??0)+' / —';
+      q('previewTlsscWake').textContent=String(s.wakeRearms??0);
+    }catch(e){if(!saving&&current===revision){details.hidden=row.hidden=true;}}
+  }
+  toggle.addEventListener('change',async()=>{
+    if(saving)return;
+    const enabled=toggle.checked?1:0;
+    saving=true;++revision;toggle.disabled=true;
+    try{
+      for(const path of ['/api/features/banned','/api/tlssc-replay/update']){
+        const response=await fetch(path+'?enabled='+enabled,{method:'POST'});
+        if(!response.ok)throw Error('update failed');
+      }
+    }catch(e){q('previewTlsscCombinedState').textContent='模拟设置未全部保存，请重试。';}
+    finally{saving=false;toggle.disabled=false;await refreshPreviewTlsscDetails();}
+  });
+  refreshPreviewTlsscDetails();
+  setInterval(refreshPreviewTlsscDetails,1500);
 })();
 
 </script>
