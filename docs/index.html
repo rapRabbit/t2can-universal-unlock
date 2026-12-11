@@ -607,6 +607,8 @@ body.t2-2027 .panel{scroll-padding-bottom:calc(100px + env(safe-area-inset-botto
 <style id="v38-preview-controls-style">
 #t2PreviewControls{position:fixed;z-index:70;top:70px;left:calc(50% + 274px);width:230px;padding:18px;border:1px solid #d8d8d6;border-radius:22px;background:#f8f8f6;color:#222226;box-shadow:0 14px 32px rgba(0,0,0,.09);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 #t2PreviewControls *{box-sizing:border-box}
+#t2PreviewControls #previewControlsToggle{float:right;margin:0 0 4px 8px;padding:5px 10px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;font-size:11px;cursor:pointer}
+#t2PreviewControls #previewControlsBody[hidden]{display:none}
 #t2PreviewControls .previewControlsEyebrow{font-size:10px;font-weight:700;letter-spacing:.13em;color:#66666b}
 #t2PreviewControls .previewControlsTitle{margin:5px 0 18px;font-size:19px;font-weight:650;letter-spacing:-.025em}
 #t2PreviewControls .previewControlsLabel{display:block;margin:15px 0 7px;font-size:11px;font-weight:650;color:#55555b}
@@ -625,6 +627,11 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewControlsEyebrow,.previewC
 html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelChoices,.previewTopologyChoices,.previewTurnChoices) button{border-color:#505058;color:#e8e8ee}
 html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelChoices,.previewTopologyChoices,.previewTurnChoices) button[aria-pressed="true"]{border-color:#e8e8ee;background:#e8e8ee;color:#1c1c21}
 @media(max-width:1010px){#t2PreviewControls{position:relative;top:auto;left:auto;width:min(520px,calc(100% - 24px));margin:62px auto 12px;padding:14px 16px}#t2PreviewControls .previewControlsTitle{margin-bottom:10px}#t2PreviewControls .previewControlsLabel{margin-top:10px}}
+
+#t2PreviewControls.collapsed{position:fixed;top:8px;left:8px;width:auto;margin:0;padding:5px;border-radius:12px}
+#t2PreviewControls.collapsed #previewControlsToggle{float:none;margin:0}
+#t2PreviewControls.collapsed :is(.previewControlsEyebrow,.previewControlsTitle){display:none}
+
 </style>
 <script id="v38-production-preview-api">
 (()=>{
@@ -642,20 +649,18 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
   const driverMonitoring={enabled:true,supported:true,active:apActive};
   const visionControl={requestDisabled:false,bus:0,supported:true,bodySupported:model!==1&&topology===2,busSupported:true,busSelectorVisible:model!==1,labEnabled:true,apActive,apFresh:true,stockValid:true,stockBit:1,rxAgeMs:24,rxCount:1240,gateOpen:false,txOk:0,txFail:0,state:'OFF'};
   const country={countrySupported:true,countryMode:0,countryGateOpen:false};
-  const nag={enabled:false,ignoreApState:false,method:nagTorqueSupported?0:1,tsl9Sequence:0,pauseAtZeroSpeed:false,mode:7,humanVariant:1,hoRatePct:50,burstMs:300,pauseMs:2000,targetId:0x488,apStateId:0x399,steeringId:0x370,torque:[]};
+  const nag={torqueRightScrollEnabled:false,torqueRightScrollIntervalSeconds:30,torqueRightScrollPattern:0,tsl9InputMode:0,tsl9RightPeriodicEnabled:false,tsl9RightPeriodicIntervalSeconds:30,enabled:false,ignoreApState:false,method:nagTorqueSupported?0:1,tsl9Sequence:0,pauseAtZeroSpeed:false,mode:7,humanVariant:1,hoRatePct:50,burstMs:300,pauseMs:2000,targetId:0x488,apStateId:0x399,steeringId:0x370,torque:[]};
   const nagStats={torque:0.03,ho:0,injNm:apActive?-0.22:0,injHo:apActive?1:0,rx:90222,txOk:89687,txFail:0,lastTxAgeMs:apActive?15:13900,maxTxGapMs:40,apActive,canAState:1,dasStateValid:true,dasState,dasAgeMs:15,sessionTxOk:18697,lastSkip:'NONE',lastSkipAgeMs:999999,vehicleSpeedValid:true,vehicleSpeedKph:71.2,vehicleSpeedFresh:true,stoppedGate:false,stopCarrierActive:false,humanPhase:apActive?'PEAK':'WAIT',humanMotion:'DRIVING',humanEventType:'HUMAN',humanEventCount:31,humanDirection:-1,humanOutputNm:apActive?-0.22:0,humanCarrier:false,humanSessionAgeMs:18500};
   const scroll={supported:true,routeName:topology===2?'BODY':canB,enabled:false,nagTsl9Selected:nag.enabled&&nag.method===1,sequenceName:nag.enabled&&nag.method===1?'V8.2 +1 / 0 / -1 / 0':'UP / DOWN',intervalSeconds:30,visualRepeatSeconds:2,visualWarningActive:false,visualWarningEpoch:0,warningRemainingMs:0,mux1Rx:1240,physicalDeferrals:0,txUpOk:0,txDownOk:0,txFail:0,lastTxAgeMs:999999,lastTxValue:0};
   const profile={setupMode:false,migrationNotice:false,profile:model,topology,turn,topologyName,canA,canB,nagSupported,nagTorqueSupported,nagTsl9Supported,advancedEapSupported,euUnlockSupported:true,pedalMapSupported,apDriveProfileSupported:pedalMapSupported};
   const features={lab:true,s3xy:true,doorCancel:false,bannedSupported:model!==1,banned:false,tlsscRestoreSupported:true,tlsscRestore:false,pedalMapSupported,apDriveProfileSupported:pedalMapSupported,apDriveProfile:false,apDriveProfileRegenRaw:10};
-  const tlsscReplay={supported:model!==1,enabled:true,cacheValid:false,cacheSaved:false,banned:false,restore:false,stockRx:0,replayOk:0,replayFail:0,replayBusy:0,burst:0};
+  const tlsscReplay={supported:model!==1,enabled:true,cacheValid:false,cacheSaved:false,banned:false,restore:false,stockRx:0,replayOk:0,replayFail:0,replayBusy:0,wakeRearms:0,burst:0};
   const s3xy={bluetoothEnabled:true,bleInitialized:true,autoEnabled:true,pairedCount:2,connectedCount:2,maxDevices:3,devices:[{id:1,name:'Driver Button',address:'AA:BB:CC:DD:EE:FF',state:'READY',connected:true,secure:true,subscribed:true,autoConnect:true,rssi:-48,notifyCount:27,singleAction:'left_blinker',doubleAction:'right_blinker',longAction:'noa_cancel'}],ulcTxOk:0,ulcTxFail:0,ulcAccepted:0,ulcBlocked:0,ulcLastDir:0};
   const r79={fixedPolicy:true,txState:apActive?'ACTIVE':'SUSPENDED',txReason:apActive?'AP engaged':'AP OFF',gearName:'D',dasStateValid:true,dasState,txOk:42118,txFail:0,lastTxValid:true,lastTxAgeMs:apActive?12:13900,transport:'CAN B · '+canB,periodic:'20 Hz',smartMode:1,bit18Mode:1,bit18ModeName:'FORCE 0',runtimeState:apActive?'ACTIVE':'SUSPENDED',stockTemplateValid:true,stockMux1Rx:90222,fastAttempts:42118,fastTxOk:42118,fastTxFail:0,periodicTxOk:48069,periodicTxFail:0,quietArm:12,quietFire:12,quietGuardSkip:0};
-  const homeFast={nag:{torque:.03,apActive,canAState:1},blink:{dasState,dasStateValid:true,displayState:dasState,displayStateValid:true,canReinitializing:false,enabled:true,noaSessionStateName:noaActive?'READY':'INACTIVE'},summon:{canState:1,canStateName:'RUNNING'},cantraffic:{mcpTrafficSeen:true,mcpTrafficOnline:true,mcpTrafficAgeMs:18,twaiTrafficSeen:true,twaiTrafficOnline:true,twaiTrafficAgeMs:22},r79};
-  const homeSlow={blink:{enabled:true,delayMs:300},summon:{tlssc:false},s3xy,r79,lab3f8:{alcMode:0}};
-  // Preview mock keeps these interactive regardless of selected vehicle, so static
-  // GitHub Pages demos can exercise the toggles without a device.
-  const smartShiftConfig={requireSeatbelt:true,requireSteering:false,steeringFallback:false,parkSteeringFallback:false,speedBus:1,maxSpeedKph:8,hardCutSpeedKph:10,cooldownMs:200,parkConfirmDeg:15,driveReverseConfirmDeg:30,obstacleConfirmDeg:30,obstacleThresholdCm:60};
-  const smartShift={executionEnabled:false,profileSupported:true,stalkConflict:false,config:smartShiftConfig,state:'IDLE',reason:'NO_CANDIDATE',prearm:{candidate:'FORWARD',source:'RADAR'},templates:{v12:{ready:true}},engine:{sends:0,confirmations:0,failures:0}};
+  const blink={enabled:true,delayMs:300,dasState,dasStateValid:true,displayState:dasState,displayStateValid:true,noaSessionStateName:noaActive?'READY':'INACTIVE',noaStabilizationSeconds:10,cancelPauseSeconds:20,txMode:0};
+  const ulc={alcMode:0,ulcOffHighwayMode:255,ulcBlindMode:255,stockUlcBlindSpot:0,rxAgeMs:10,txOk:0,txFail:0,gateBlocked:0,policyGateOpen:apActive,stalkConfirmSupported:true,stalkConfirmEnabled:false,stalkConfirmTimingMode:0,autoLaneChangeEnabled:false,autoLaneChangeTargetBus:3,autoLaneChangeGateOpen:false,stalkConfirmCanAName:canA,stalkConfirmCanBName:canB};
+  const homeFast={nag:{torque:.03,apActive,canAState:1},blink,summon:{canState:1,canStateName:'RUNNING'},cantraffic:{mcpTrafficSeen:true,mcpTrafficOnline:true,mcpTrafficAgeMs:18,twaiTrafficSeen:true,twaiTrafficOnline:true,twaiTrafficAgeMs:22},r79};
+  const homeSlow={blink,summon:{tlssc:false,tlsscHighwayGateEnabled:false,tlsscBlockInNoa:false,canState:1,canStateName:'RUNNING'},s3xy,r79,lab3f8:{alcMode:0}};
   const summonRange={supported:true,enabled:false,carAgeMs:999999,stockAgeMs:999999,rxCar:12,rxStock:8,txOk:0,txFail:0,rxEchoOk:0,backupOk:0};
   const lighting={ok:true,experimental:true,apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,highBeamStrobeSeconds:5,rearFogStrobeSeconds:5,durationMin:2,durationMax:15,running:false,apActive,stalkSupported:true,bodySupported:true,chassisSupported:true,bodyBus:topology===2?1:topology===1?2:0,chassisBus:topology===2||topology===3?2:0,strobeRunning:false,apRunning:false,fogRunning:false,fogEdge:0,owner:0,ownerName:'NONE',txOk:0,txFail:0,txSkip:0};
   window.__t2PreviewSetAp=next=>{
@@ -668,22 +673,34 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
     Object.assign(visionControl,{apActive,gateOpen:visionControl.requestDisabled&&apActive,state:!visionControl.requestDisabled?'OFF':apActive?'READY':'WAIT_AP'});
     homeFast.nag.apActive=apActive;
     Object.assign(homeFast.blink,{dasState,displayState:dasState,noaSessionStateName:noaActive?'READY':'INACTIVE'});
-    lighting.apActive=apActive;
+    lighting.apActive=apActive;ulc.policyGateOpen=apActive;ulc.autoLaneChangeGateOpen=ulc.autoLaneChangeEnabled&&apActive;
   };
   window.fetch=async(input,init={})=>{
     const raw=typeof input==='string'?input:input.url;
     const u=new URL(raw,location.href);
+    if(u.pathname==='/api/lab/service-mode/stats'||u.pathname==='/api/lab/service-mode/send'){
+      const bus=topology===1?'CAN B':topology===2?'CAN A':'Unavailable';
+      return send({ok:true,supported:bus!=='Unavailable',available:bus!=='Unavailable',bus});
+    }
     if(u.pathname==='/api/profile/status')return send(profile);
     if(u.pathname==='/api/features/status')return send(features);
+    if(u.pathname==='/api/summon/stats')return send(homeSlow.summon);
+    if(u.pathname==='/api/summon/tlssc-enable'||u.pathname==='/api/summon/tlssc-disable'){
+      homeSlow.summon.tlssc=u.pathname.endsWith('tlssc-enable');
+      return send(homeSlow.summon);
+    }
+    if(u.pathname==='/api/summon/tlssc-highway-gate'||u.pathname==='/api/summon/tlssc-noa-block'){
+      const key=u.pathname.endsWith('highway-gate')?'tlsscHighwayGateEnabled':'tlsscBlockInNoa';
+      homeSlow.summon[key]=u.searchParams.get('enabled')==='1';
+      return send(homeSlow.summon);
+    }
     if(u.pathname==='/api/features/banned'){
       if(u.searchParams.has('enabled'))features.banned=u.searchParams.get('enabled')==='1';
       tlsscReplay.banned=!!features.banned;
       return send(features);
     }
-    if(u.pathname==='/api/features/tlssc-restore'||u.pathname==='/api/summon/tlssc-enable'||u.pathname==='/api/summon/tlssc-disable'){
-      if(u.pathname.endsWith('tlssc-enable'))features.tlsscRestore=true;
-      else if(u.pathname.endsWith('tlssc-disable'))features.tlsscRestore=false;
-      else if(u.searchParams.has('enabled'))features.tlsscRestore=u.searchParams.get('enabled')==='1';
+    if(u.pathname==='/api/features/tlssc-restore'){
+      if(u.searchParams.has('enabled'))features.tlsscRestore=u.searchParams.get('enabled')==='1';
       tlsscReplay.restore=!!features.tlsscRestore;
       return send(features);
     }
@@ -719,7 +736,28 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       return send(visionControl);
     }
     if(u.pathname==='/api/nag/stats')return send(nagStats);
+    if(u.pathname==='/api/features/door-cancel'){features.doorCancel=u.searchParams.get('enabled')==='1';return send(features);}
+    if(u.pathname==='/api/blinkA/stats')return send(blink);
+    if(u.pathname==='/api/blinkA/enable'||u.pathname==='/api/blinkA/disable'){blink.enabled=u.pathname.endsWith('/enable');return send(blink);}
+    if(u.pathname==='/api/blinkA/delay'){blink.delayMs=Number(u.searchParams.get('ms'));return send(blink);}
+    if(u.pathname==='/api/blinkA/timing'){for(const key of ['noaStabilizationSeconds','cancelPauseSeconds'])if(u.searchParams.has(key))blink[key]=Number(u.searchParams.get(key));return send(blink);}
+    if(u.pathname==='/api/blinkA/tx-mode'){blink.txMode=Number(u.searchParams.get('mode'));return send(blink);}
+    if(u.pathname==='/api/ulc/stats'||u.pathname==='/api/lab/auto-lane-change/stats')return send(ulc);
+    if(u.pathname==='/api/ulc/update'){
+      if(u.searchParams.has('alcOff'))ulc.alcMode=u.searchParams.get('alcOff')==='1'?2:0;
+      for(const [param,key] of [['ulcOff','ulcOffHighwayMode'],['blind','ulcBlindMode']])if(u.searchParams.has(param))ulc[key]=u.searchParams.get(param)==='stock'?255:Number(u.searchParams.get(param));
+      if(u.searchParams.has('confirm'))ulc.stalkConfirmEnabled=u.searchParams.get('confirm')==='1';
+      if(u.searchParams.has('timing'))ulc.stalkConfirmTimingMode=Number(u.searchParams.get('timing'));
+      homeSlow.lab3f8=ulc;return send(ulc);
+    }
+    if(u.pathname==='/api/lab/auto-lane-change/update'){
+      if(u.searchParams.has('enabled'))ulc.autoLaneChangeEnabled=u.searchParams.get('enabled')==='1';
+      if(u.searchParams.has('bus'))ulc.autoLaneChangeTargetBus=Number(u.searchParams.get('bus'));
+      ulc.autoLaneChangeGateOpen=ulc.autoLaneChangeEnabled&&apActive;return send(ulc);
+    }
     if(u.pathname==='/api/nag/update'){
+      for(const key of ['torqueRightScrollEnabled','tsl9RightPeriodicEnabled'])if(u.searchParams.has(key))nag[key]=u.searchParams.get(key)==='1';
+      for(const key of ['torqueRightScrollIntervalSeconds','torqueRightScrollPattern','tsl9InputMode','tsl9RightPeriodicIntervalSeconds'])if(u.searchParams.has(key))nag[key]=Number(u.searchParams.get(key));
       if(u.searchParams.has('ignoreApState'))nag.ignoreApState=u.searchParams.get('ignoreApState')==='1';
       if(u.searchParams.has('enabled'))nag.enabled=u.searchParams.get('enabled')==='1';
       if(u.searchParams.has('pauseAtZeroSpeed'))nag.pauseAtZeroSpeed=u.searchParams.get('pauseAtZeroSpeed')==='1';
@@ -739,23 +777,6 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       scroll.gateOpen=scroll.enabled&&apActive;
       return send(scroll);
     }
-    if(u.pathname==='/api/smartshift/stats')return send(smartShift);
-    if(u.pathname==='/api/smartshift/update'){
-      if(u.searchParams.has('enabled'))smartShift.executionEnabled=u.searchParams.get('enabled')==='1';
-      if(u.searchParams.has('requireSeatbelt'))smartShiftConfig.requireSeatbelt=u.searchParams.get('requireSeatbelt')==='1';
-      if(u.searchParams.has('requireSteering'))smartShiftConfig.requireSteering=u.searchParams.get('requireSteering')==='1';
-      if(u.searchParams.has('steeringFallback'))smartShiftConfig.steeringFallback=u.searchParams.get('steeringFallback')==='1';
-      if(u.searchParams.has('parkSteeringFallback'))smartShiftConfig.parkSteeringFallback=u.searchParams.get('parkSteeringFallback')==='1';
-      if(u.searchParams.has('speedBus'))smartShiftConfig.speedBus=Number(u.searchParams.get('speedBus'))===0?0:1;
-      if(u.searchParams.has('maxKph'))smartShiftConfig.maxSpeedKph=Number(u.searchParams.get('maxKph'));
-      if(u.searchParams.has('hardCutKph'))smartShiftConfig.hardCutSpeedKph=Number(u.searchParams.get('hardCutKph'));
-      if(u.searchParams.has('cooldownMs'))smartShiftConfig.cooldownMs=Number(u.searchParams.get('cooldownMs'));
-      if(u.searchParams.has('obstacleCm'))smartShiftConfig.obstacleThresholdCm=Number(u.searchParams.get('obstacleCm'));
-      if(u.searchParams.has('pDeg'))smartShiftConfig.parkConfirmDeg=Number(u.searchParams.get('pDeg'));
-      if(u.searchParams.has('drDeg'))smartShiftConfig.driveReverseConfirmDeg=Number(u.searchParams.get('drDeg'));
-      if(u.searchParams.has('obstacleDeg'))smartShiftConfig.obstacleConfirmDeg=Number(u.searchParams.get('obstacleDeg'));
-      return send(smartShift);
-    }
     if(u.pathname==='/api/summon-range/stats')return send(summonRange);
     if(u.pathname==='/api/summon-range/update'){
       if(u.searchParams.has('enabled'))summonRange.enabled=u.searchParams.get('enabled')==='1';
@@ -772,7 +793,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       lighting.stalkSupported=true;
       lighting.bodySupported=true;
       lighting.chassisSupported=true;
-      lighting.apActive=apActive;
+      lighting.apActive=apActive;ulc.policyGateOpen=apActive;ulc.autoLaneChangeGateOpen=ulc.autoLaneChangeEnabled&&apActive;
       return send(lighting);
     }
     if(u.pathname==='/api/nag/mode'){nag.mode=Number(u.searchParams.get('m'));return send(nag);}
@@ -783,19 +804,22 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       if(groups==='home-fast')return send({fast:homeFast,...(u.searchParams.has('slow')?{slow:homeSlow}:{})});
       if(groups==='home-slow')return send(homeSlow);
       if(groups==='lab-lite')return send({r79,alc:{alcValid:true,alcRaw:apActive?8:0,alcAgeMs:10,lane239Valid:true,lane239AgeMs:14,leftLaneExists:1,leftLineUsageRaw:2,leftForkRaw:0,rightLaneExists:1,rightLineUsageRaw:2,rightForkRaw:0},dmsNag:driverMonitoring});
-      if(groups==='settings-lite')return send({system:{fwVersion:'3.27.0'},blink:{delayMs:300},summon:{sessionActive:false},s3xy,lab3f8:{alcMode:0},r79});
+      if(groups==='settings-lite')return send({system:{fwVersion:'3.27.0'},blink,summon:{sessionActive:false},s3xy,lab3f8:ulc,r79});
       if(groups==='system')return send({system:{fwVersion:'3.27.0'}});
       return send({});
     }
     return send({ok:true});
   };
 })();
+
 </script>
 </head>
 <body class="t2-2027" data-ap="STANDBY">
 <aside aria-label="Preview controls" id="t2PreviewControls">
+  <button id="previewControlsToggle" type="button" aria-expanded="true" aria-controls="previewControlsBody">Collapse</button>
   <div class="previewControlsEyebrow">PREVIEW CONTROLS</div>
   <div class="previewControlsTitle">Home simulator</div>
+  <div id="previewControlsBody">
   <div class="previewControlsLabel">AP state</div>
   <div aria-label="AP state" class="previewApChoices" role="group">
     <button data-preview-ap="OFF" type="button">OFF</button>
@@ -824,7 +848,9 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
     </div>
   </div>
   <p class="previewControlsNote">Preview data only. Selection does not change firmware settings or send CAN.</p>
+  </div>
 </aside>
+
 
 <section aria-label="Vehicle profile setup" class="setupShell" id="vehicleSetup">
 <div class="setupInner">
@@ -927,7 +953,6 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <div class="listrow clickable" data-panel="panelCountry" id="countryOverrideSettingsRow"><div><div class="listkey">Country / Map</div><div class="listdesc">Change country and map signals.</div></div><div class="rowRight"><span class="value" id="countryOverrideRowState">STOCK / STOCK</span><span class="chev">›</span></div></div>
 <div class="listrow clickable modelSMenuHidden" data-panel="panelUlc"><div><div class="listkey">Lane Change</div><div class="listdesc" id="setAlcDesc">Off-Highway lane change</div></div><span class="chev">›</span></div>
 <div class="listrow clickable modelSMenuHidden" data-panel="panelContinuousAp" id="continuousApSettingsRow"><div><div class="listkey">Continuous AP (Experimental)</div><div class="listdesc" id="continuousApDesc">Re-engage AP after a signaled lane change.</div></div><span class="chev">›</span></div>
-<div class="listrow clickable" data-panel="panelSmartShift"><div><div class="listkey">SmartShift (Experimental)</div><div class="listdesc">Legacy Model 3/Y · BODY + CHASSIS</div></div><span class="chev">›</span></div>
 <div class="listrow clickable" data-panel="panelLighting" id="lightingSettingsRow"><div><div class="listkey">Lighting (Experimental)</div><div class="listdesc">AP high beam, strobes, dynamic brake light</div></div><div class="rowRight"><span class="value">EXP</span><span class="chev">›</span></div></div>
 <div class="listrow clickable" data-panel="panelR79ApControl"><div><div class="listkey">R79 AP Control</div><div class="listdesc">Block or delay R79 during AP.</div></div><span class="chev">›</span></div>
 </section>
@@ -1207,17 +1232,6 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <div class="softNote">Bluetooth Master and Global Auto Connect settings are preserved. Bluetooth must be ON to fully remove the controller's BLE bond database.</div>
 </div></section>
 <!-- Settings detail panels -->
-<section class="panel" id="panelSmartShift"><div class="panelin"><div class="paneltop"><button aria-label="Back" class="backbtn">‹</button><div class="paneltitle">Settings</div></div><div class="panelHero">SmartShift</div><div class="panelSub">Experimental V12 automatic shifting · brake confirmation required</div>
-<section class="card">
-<div class="settingToggleRow"><div><div class="listkey">Automatic shifting</div><div class="listdesc">Legacy Model 3/Y · BODY + CHASSIS only</div></div><label class="toggle"><input id="smartShift_enabled" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">Require seat belt</div></div><label class="toggle"><input id="smartShift_requireSeatbelt" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">D/R steering selection</div></div><label class="toggle"><input id="smartShift_steeringFallback" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">Park steering selection</div><div class="labControlSub">Calibrated only for Model Y Legacy</div></div><label class="toggle"><input id="smartShift_parkSteeringFallback" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">D/R obstacle steering confirmation</div></div><label class="toggle"><input id="smartShift_requireSteering" type="checkbox" disabled/><span class="track"></span></label></div>
-<div class="labControlRow"><div><div class="labControlTitle">Speed and steering source</div></div><select class="selectArrow labSelect" id="smartShift_speedBus" disabled><option value="1">CHASSIS</option><option value="0">BODY</option></select></div>
-<div class="body"><div class="fieldgrid"><div class="field"><label for="smartShift_maxKph">Maximum speed (km/h)</label><input id="smartShift_maxKph" type="number" min="0" max="8" step="1" disabled/></div><div class="field"><label for="smartShift_hardCutKph">Hard speed cutoff (km/h)</label><input id="smartShift_hardCutKph" type="number" min="1" max="30" step="1" disabled/></div><div class="field"><label for="smartShift_cooldownMs">Cooldown (ms)</label><input id="smartShift_cooldownMs" type="number" min="0" max="10000" step="1" disabled/></div><div class="field"><label for="smartShift_obstacleCm">Obstacle threshold (cm)</label><input id="smartShift_obstacleCm" type="number" min="1" max="499" step="1" disabled/></div><div class="field"><label for="smartShift_pDeg">Park steering angle (°)</label><input id="smartShift_pDeg" type="number" min="1" max="720" step="1" disabled/></div><div class="field"><label for="smartShift_drDeg">D/R steering angle (°)</label><input id="smartShift_drDeg" type="number" min="1" max="720" step="1" disabled/></div><div class="field"><label for="smartShift_obstacleDeg">Obstacle steering angle (°)</label><input id="smartShift_obstacleDeg" type="number" min="1" max="720" step="1" disabled/></div></div></div>
-<div class="body"><div class="r"><span>State</span><span id="smartShiftState">—</span></div><div class="r"><span>Candidate / source</span><span id="smartShiftCandidate">—</span></div><div class="r"><span>Blocked reason</span><span id="smartShiftReason">—</span></div><div class="r"><span>Requests / confirmed / failed</span><span id="smartShiftCounts">—</span></div><div class="r"><span>V12 request template</span><span id="smartShiftTemplate">—</span></div></div></section>
-<div class="softNote">One request per brake press. Stalk-based Continuous AP blocks SmartShift while enabled. Vehicle behavior has not been verified.</div><div class="softNote" id="smartShiftSaveState">Loading settings…</div></div></section>
 <section class="panel" id="panelLighting"><div class="panelin"><div class="paneltop"><button aria-label="Back" class="backbtn">‹</button><div class="paneltitle">Settings</div></div><div class="panelHero">Lighting</div><div class="panelSub">Experimental. Stalk high beam, rear fog strobe, and dynamic brake light. Vehicle acceptance is not verified.</div>
 <section class="card">
 <div class="labControlRow"><div><div class="labControlTitle">Manual high beam in Autopilot</div><div class="labControlSub">Push the stalk forward once in AP to turn on, again to turn off.</div></div><label class="toggle"><input aria-label="Manual high beam in Autopilot" id="lightingAp" type="checkbox" disabled/><span class="track"></span></label></div>
@@ -1580,25 +1594,6 @@ async function updateDriverMonitoringControl(){
 }
 $('driverMonitoringToggle').onchange=updateDriverMonitoringControl;
 const continuousApControl=createSettingsController({url:'/api/continuous-ap/config',validate:continuousApResponse,render:renderContinuousAp,status:message=>$('continuousApSaveState').textContent=message});
-const smartShiftSwitches=['enabled','requireSeatbelt','steeringFallback','parkSteeringFallback','requireSteering'];
-const smartShiftNumbers={maxKph:['maxSpeedKph',0,8],hardCutKph:['hardCutSpeedKph',1,30],cooldownMs:['cooldownMs',0,10000],obstacleCm:['obstacleThresholdCm',1,499],pDeg:['parkConfirmDeg',1,720],drDeg:['driveReverseConfirmDeg',1,720],obstacleDeg:['obstacleConfirmDeg',1,720]};
-const smartShiftKeys=[...smartShiftSwitches,'speedBus',...Object.keys(smartShiftNumbers)];
-const smartShiftControl=createSettingsController({url:'/api/smartshift/stats',validate:s=>{if(!s||typeof s.executionEnabled!=='boolean'||typeof s.profileSupported!=='boolean'||!s.config)throw Error('Settings unavailable');return s},render:renderSmartShift,status:message=>$('smartShiftSaveState').textContent=message});
-function renderSmartShift(s){
- const locked=smartShiftControl.saving||smartShiftControl.uncertain||!s||!s.profileSupported,c=s?.config||{};
- for(const key of smartShiftKeys){const el=$('smartShift_'+key);el.disabled=key==='enabled'&&s?.executionEnabled&&!smartShiftControl.saving&&!smartShiftControl.uncertain?false:locked;if(document.activeElement===el&&el.type==='number'&&!smartShiftControl.saving)continue;if(smartShiftSwitches.includes(key))el.checked=key==='enabled'?!!s?.executionEnabled:!!c[key];else el.value=key==='speedBus'?(c.speedBus??1):(c[smartShiftNumbers[key][0]]??'');}
- for(const [key,toggle] of [['pDeg','parkSteeringFallback'],['drDeg','steeringFallback'],['obstacleDeg','requireSteering']])$('smartShift_'+key).disabled=locked||!c[toggle];
- $('smartShiftState').textContent=s?.state||'Unavailable';$('smartShiftCandidate').textContent=s?(s.prearm?.candidate||'NONE')+' / '+(s.prearm?.source||'NONE'):'—';
- $('smartShiftReason').textContent=s?.stalkConflict?'Continuous AP owns the stalk':s?.reason||'—';$('smartShiftCounts').textContent=s?[s.engine?.sends||0,s.engine?.confirmations||0,s.engine?.failures||0].join(' / '):'—';$('smartShiftTemplate').textContent=s?.templates?.v12?.ready?'READY':'WAIT';
-}
-async function fetchSmartShift(){await smartShiftControl.refresh()}
-async function updateSmartShift(key){
- const state=smartShiftControl,el=$('smartShift_'+key);if(state.saving||state.uncertain||(!state.saved?.profileSupported&&!(key==='enabled'&&state.saved?.executionEnabled&&!el.checked))){renderSmartShift(state.saved);return}
- let value=smartShiftSwitches.includes(key)?(el.checked?'1':'0'):el.value;
- if(smartShiftNumbers[key]){const [,lo,hi]=smartShiftNumbers[key];if(!value.trim()||!Number.isInteger(Number(value))||Number(value)<lo||Number(value)>hi){renderSmartShift(state.saved);return}}
- await state.save('/api/smartshift/update?'+new URLSearchParams({[key]:value}));
-}
-for(const key of smartShiftKeys)$('smartShift_'+key).onchange=()=>updateSmartShift(key);
 let lightingSaved=null,lightingBusy=false;
 function lightingLiveText(s){
   if(!s)return 'Loading…';
@@ -2399,7 +2394,7 @@ setInterval(()=>{
   if(preheatSaved&&preheatSaved.packSeen===true)renderPreheatBms(preheatSaved);
 },3000);
 
-const pollLast={smartShift:0,lighting:0,preheat:0,serviceMode:0,fsdLab:0,driverMonitoringRecovery:0,isaSuppressionRecovery:0,nag:0,blink:0,sum:0,sys:0,s3:0,ulc:0,autoLc:0,country:0,r79:0,humanLab:0,pedalMap:0,homeSnap:0,settingsSnap:0,heartbeat:0};
+const pollLast={lighting:0,preheat:0,serviceMode:0,fsdLab:0,driverMonitoringRecovery:0,isaSuppressionRecovery:0,nag:0,blink:0,sum:0,sys:0,s3:0,ulc:0,autoLc:0,country:0,r79:0,humanLab:0,pedalMap:0,homeSnap:0,settingsSnap:0,heartbeat:0};
 function activePanelId(){return document.querySelector('.panel.show')?.id||''}
 function pollDue(k,ms,fn,now,force=false){if(force||now-pollLast[k]>=ms){pollLast[k]=now;fn()}}
 function pollTick(force=false){
@@ -2418,7 +2413,6 @@ function pollTick(force=false){
     else if(p==='panelBatteryPreheat')pollDue('preheat',1500,fetchPreheat,now,force);
     else if(p==='panelFsdVisualisation')pollDue('fsdLab',1000,fetchFsdLab,now,force);
     else if(p==='panelContinuousAp')pollDue('continuousAp',800,fetchContinuousAp,now,force);
-    else if(p==='panelSmartShift')pollDue('smartShift',800,fetchSmartShift,now,force);
     else if(p==='panelLighting')pollDue('lighting',800,fetchLighting,now,force);
     else if(p==='panelVisionControl')pollDue('visionControl',800,fetchVisionControlLab,now,force);
     else if(p==='panelR79ApControl')pollDue('r79ApControl',800,fetchR79ApControl,now,force);
@@ -2757,6 +2751,15 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
   const state=window.__t2PreviewState;
   if(!state)return;
   const q=id=>document.getElementById(id);
+  const controlsToggle=q('previewControlsToggle'), controlsBody=q('previewControlsBody');
+  function setControlsCollapsed(collapsed){
+    controlsBody.hidden=collapsed;
+    q('t2PreviewControls').classList.toggle('collapsed',collapsed);
+    controlsToggle.setAttribute('aria-expanded',String(!collapsed));
+    controlsToggle.textContent=collapsed?'Expand':'Collapse';
+  }
+  controlsToggle.onclick=()=>setControlsCollapsed(!controlsBody.hidden);
+  setControlsCollapsed(window.innerWidth<=1010);
   function navigate(values){
     const url=new URL(location.href);
     const next={...state,...values};
@@ -2798,5 +2801,6 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
     button.onclick=()=>navigate({turn});
   });
 })();
+
 </script>
 </body></html>
